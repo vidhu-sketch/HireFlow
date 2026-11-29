@@ -1,0 +1,346 @@
+/* =========================================================
+   HireFlow — Custom Recruitment SaaS Stylesheet
+   ========================================================= */
+
+:root {
+    --hf-navy: #0f172a;
+    --hf-navy-light: #1e293b;
+    --hf-indigo: #4f46e5;
+    --hf-indigo-dark: #4338ca;
+    --hf-blue: #2563eb;
+    --hf-bg: #f8fafc;
+    --hf-card: #ffffff;
+    --hf-text: #1e293b;
+    --hf-muted: #64748b;
+    --hf-border: #e2e8f0;
+    --hf-success: #16a34a;
+    --hf-warning: #d97706;
+    --hf-danger: #dc2626;
+    --hf-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --hf-shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+}
+
+html, body {
+    overflow-x: hidden;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--hf-bg);
+    color: var(--hf-text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.6;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+/* Navbar */
+.hf-navbar {
+    background-color: var(--hf-card);
+    border-bottom: 1px solid var(--hf-border);
+    padding: 0.75rem 0;
+}
+
+.hf-brand {
+    font-weight: 800;
+    font-size: 1.35rem;
+    color: var(--hf-navy) !important;
+    letter-spacing: -0.02em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.hf-brand-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--hf-indigo), var(--hf-blue));
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+}
+
+.hf-navbar .nav-link {
+    color: var(--hf-text);
+    font-weight: 500;
+    font-size: 0.95rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 8px;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.hf-navbar .nav-link:hover,
+.hf-navbar .nav-link.active {
+    color: var(--hf-indigo);
+    background-color: rgba(79, 70, 229, 0.07);
+}
+
+/* Buttons */
+.btn-hf-primary {
+    background: linear-gradient(135deg, var(--hf-indigo), var(--hf-blue));
+    border: none;
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 0.6rem 1.25rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+
+.btn-hf-primary:hover,
+.btn-hf-primary:focus {
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px rgba(79, 70, 229, 0.25);
+}
+
+.btn-hf-outline {
+    background-color: #ffffff;
+    border: 1px solid var(--hf-border);
+    color: var(--hf-navy);
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 0.6rem 1.25rem;
+    transition: all 0.15s ease;
+}
+
+.btn-hf-outline:hover {
+    border-color: var(--hf-indigo);
+    color: var(--hf-indigo);
+    background-color: rgba(79, 70, 229, 0.04);
+}
+
+/* Hero Section */
+.hf-hero {
+    background: linear-gradient(135deg, var(--hf-navy) 0%, #172554 55%, #312e81 100%);
+    color: #ffffff;
+    padding: 4.5rem 0 4rem;
+    position: relative;
+}
+
+.hf-hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background-color: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 999px;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #e0e7ff;
+}
+
+.hf-hero-title {
+    font-size: clamp(2rem, 4vw, 3.1rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+}
+
+.hf-hero-subtitle {
+    color: #cbd5e1;
+    font-size: 1.1rem;
+    max-width: 600px;
+}
+
+.hf-search-card {
+    background-color: #ffffff;
+    border-radius: 14px;
+    padding: 0.75rem;
+    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+}
+
+.hf-search-card .form-control {
+    border: none;
+    box-shadow: none;
+    padding-left: 0.5rem;
+    font-size: 0.96rem;
+}
+
+.hf-search-card .form-control:focus {
+    box-shadow: none;
+}
+
+/* Cards & Hover Effects */
+.hf-card {
+    background-color: var(--hf-card);
+    border: 1px solid var(--hf-border);
+    border-radius: 14px;
+    box-shadow: var(--hf-shadow-sm);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.hf-card-hover:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--hf-shadow-md);
+    border-color: rgba(79, 70, 229, 0.35);
+}
+
+.hf-icon-box {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background-color: rgba(79, 70, 229, 0.1);
+    color: var(--hf-indigo);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+}
+
+/* Forms & Auth Cards */
+.hf-auth-card {
+    background-color: var(--hf-card);
+    border: 1px solid var(--hf-border);
+    border-radius: 16px;
+    box-shadow: var(--hf-shadow-md);
+}
+
+.form-label {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--hf-navy);
+    margin-bottom: 0.4rem;
+}
+
+.form-control,
+.form-select {
+    border-radius: 10px;
+    border-color: var(--hf-border);
+    padding: 0.62rem 0.85rem;
+    font-size: 0.95rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--hf-indigo);
+    box-shadow: 0 0 0 0.2rem rgba(79, 70, 229, 0.15);
+}
+
+/* Badges */
+.hf-role-badge {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.32rem 0.7rem;
+    border-radius: 999px;
+    background-color: rgba(37, 99, 235, 0.12);
+    color: var(--hf-blue);
+}
+
+/* Empty State */
+.hf-empty-state {
+    background-color: #ffffff;
+    border: 1px dashed #cbd5e1;
+    border-radius: 14px;
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+}
+
+/* Dashboard Sidebar */
+.hf-sidebar {
+    background-color: var(--hf-card);
+    border: 1px solid var(--hf-border);
+    border-radius: 14px;
+    padding: 1.1rem;
+    box-shadow: var(--hf-shadow-sm);
+}
+
+.hf-sidebar .nav-link {
+    color: var(--hf-text);
+    font-weight: 500;
+    border-radius: 10px;
+    padding: 0.6rem 0.9rem;
+    margin-bottom: 0.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.hf-sidebar .nav-link.active,
+.hf-sidebar .nav-link:hover {
+    background-color: rgba(79, 70, 229, 0.1);
+    color: var(--hf-indigo);
+}
+
+/* Footer */
+.hf-footer {
+    background-color: var(--hf-navy);
+    color: #cbd5e1;
+    padding: 3rem 0 1.75rem;
+    margin-top: 4rem;
+}
+
+.hf-footer a {
+    color: #94a3b8;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.hf-footer a:hover {
+    color: #ffffff;
+}
+
+.hf-step-number {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--hf-indigo), var(--hf-blue));
+    color: #ffffff;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@media (max-width: 767.98px) {
+    .hf-hero {
+        padding: 3rem 0;
+    }
+}
+
+/* Application Progress Timeline */
+.hf-timeline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.hf-timeline-step {
+    flex: 1 1 110px;
+    text-align: center;
+    padding: 0.55rem 0.5rem;
+    border-radius: 10px;
+    border: 1px solid var(--hf-border);
+    background-color: #f8fafc;
+    color: var(--hf-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.hf-timeline-step.is-done {
+    background-color: rgba(22, 163, 74, 0.1);
+    border-color: rgba(22, 163, 74, 0.35);
+    color: var(--hf-success);
+}
+
+.hf-timeline-step.is-current {
+    background: linear-gradient(135deg, var(--hf-indigo), var(--hf-blue));
+    border-color: transparent;
+    color: #ffffff;
+}
+
+/* Responsive Overflow & Table Guards */
+.hf-card a {
+    overflow-wrap: anywhere;
+}
+
+.table > :not(caption) > * > * {
+    padding: 0.85rem 1rem;
+}

@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}Find Jobs — HireFlow{% endblock %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        <!-- Page Header -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Find Jobs</h1>
+                <p class="text-muted mb-0">
+                    Showing <strong>{{ total_results }}</strong> active opportunit{{ total_results|pluralize:"y,ies" }}, sorted newest first.
+                </p>
+            </div>
+            {% if user.is_authenticated and user.profile.is_recruiter %}
+                <a href="{% url 'job_create' %}" class="btn btn-hf-primary btn-sm">
+                    <i class="bi bi-plus-lg me-1"></i> Post a Job
+                </a>
+            {% endif %}
+        </div>
+
+        <div class="row g-4">
+            <!-- Sidebar Filters -->
+            <div class="col-lg-3">
+                <div class="hf-card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold mb-0"><i class="bi bi-funnel me-1"></i> Filter Jobs</h6>
+                        <div class="d-flex align-items-center gap-2">
+                            <a href="{% url 'job_list' %}" class="small text-decoration-none">Reset</a>
+                            <button class="btn btn-hf-outline btn-sm d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#jobFilterCollapse" aria-expanded="false" aria-controls="jobFilterCollapse">
+                                <i class="bi bi-sliders"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="jobFilterCollapse" class="collapse d-lg-block">
+                        <form method="get" action="{% url 'job_list' %}" class="d-grid gap-3">
+                        <div>
+                            <label for="id_q" class="form-label">Keyword / Title / Company</label>
+                            <input type="text" id="id_q" name="q" value="{{ query }}" class="form-control" placeholder="e.g. Django, React, Acme">
+                        </div>
+
+                        <div>
+                            <label for="id_location" class="form-label">Location</label>
+                            <input type="text" id="id_location" name="location" value="{{ location }}" class="form-control" placeholder="e.g. Bengaluru, Remote">
+                        </div>
+
+                        <div>
+                            <label for="id_category" class="form-label">Category</label>
+                            <select id="id_category" name="category" class="form-select">
+                                <option value="">All Categories</option>
+                                {% for value, label in category_choices %}
+                                    <option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="id_employment_type" class="form-label">Employment Type</label>
+                            <select id="id_employment_type" name="employment_type" class="form-select">
+                                <option value="">All Types</option>
+                                {% for value, label in employment_type_choices %}
+                                    <option value="{{ value }}" {% if selected_employment_type == value %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="id_experience_level" class="form-label">Experience Level</label>
+                            <select id="id_experience_level" name="experience_level" class="form-select">
+                                <option value="">All Levels</option>
+                                {% for value, label in experience_level_choices %}
+                                    <option value="{{ value }}" {% if selected_experience_level == value %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="id_remote_type" class="form-label">Work Mode</label>
+                            <select id="id_remote_type" name="remote_type" class="form-select">
+                                <option value="">All Modes</option>
+                                {% for value, label in remote_type_choices %}
+                                    <option value="{{ value }}" {% if selected_remote_type == value %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-hf-primary w-100">
+                            Apply Filters
+                        </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Job Cards Grid -->
+            <div class="col-lg-9">
+                {% if jobs %}
+                    <div class="row g-4">
+                        {% for job in jobs %}
+                            <div class="col-md-6">
+                                {% include 'components/job_card.html' with job=job %}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    {% include 'components/pagination.html' %}
+                {% else %}
+                    <div class="hf-empty-state">
+                        <i class="bi bi-search fs-1 text-primary mb-3 d-block"></i>
+                        <h4 class="fw-bold mb-2">No Matching Jobs Found</h4>
+                        <p class="text-muted mb-4">
+                            Try clearing some filters or searching with different keywords.
+                        </p>
+                        <a href="{% url 'job_list' %}" class="btn btn-hf-primary">View All Jobs</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

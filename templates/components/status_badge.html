@@ -1,0 +1,21 @@
+{% if status == 'Applied' %}
+    <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-1 fw-semibold">Applied</span>
+{% elif status == 'Under Review' %}
+    <span class="badge bg-info bg-opacity-10 text-info-emphasis rounded-pill px-3 py-1 fw-semibold">Under Review</span>
+{% elif status == 'Shortlisted' %}
+    <span class="badge bg-warning bg-opacity-25 text-dark rounded-pill px-3 py-1 fw-semibold">Shortlisted</span>
+{% elif status == 'Interview' %}
+    <span class="badge bg-primary text-white rounded-pill px-3 py-1 fw-semibold">Interview</span>
+{% elif status == 'Selected' %}
+    <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-1 fw-semibold">Selected</span>
+{% elif status == 'Rejected' %}
+    <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 py-1 fw-semibold">Rejected</span>
+{% elif status == 'Scheduled' %}
+    <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-1 fw-semibold">Scheduled</span>
+{% elif status == 'Completed' %}
+    <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-1 fw-semibold">Completed</span>
+{% elif status == 'Cancelled' %}
+    <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 py-1 fw-semibold">Cancelled</span>
+{% else %}
+    <span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill px-3 py-1 fw-semibold">{{ status }}</span>
+{% endif %}

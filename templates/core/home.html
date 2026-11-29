@@ -1,0 +1,309 @@
+{% extends 'base.html' %}
+
+{% block title %}HireFlow — Find your opportunity. Build your future.{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hf-hero">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="hf-hero-pill mb-3">
+                    <i class="bi bi-stars"></i>
+                    Smart Recruitment &amp; Applicant Tracking
+                </span>
+
+                <h1 class="hf-hero-title mb-3">
+                    Find work that moves your career forward.
+                </h1>
+
+                <p class="hf-hero-subtitle mb-4">
+                    Discover opportunities, connect with companies, and take the next step in your career.
+                </p>
+
+                <!-- Job Search Form -->
+                <form method="get" action="{% url 'job_list' %}" class="hf-search-card mb-4">
+                    <div class="row g-2 align-items-center">
+                        <div class="col-md-5">
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-0 text-muted">
+                                    <i class="bi bi-search"></i>
+                                </span>
+                                <input type="text" name="q" class="form-control" placeholder="Job title or keyword">
+                            </div>
+                        </div>
+                        <div class="col-md-4 border-md-start">
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-0 text-muted">
+                                    <i class="bi bi-geo-alt"></i>
+                                </span>
+                                <input type="text" name="location" class="form-control" placeholder="City or remote">
+                            </div>
+                        </div>
+                        <div class="col-md-3 d-grid">
+                            <button type="submit" class="btn btn-hf-primary py-2">
+                                Search
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Hero Action Buttons -->
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{% url 'job_list' %}" class="btn btn-light fw-semibold rounded-3 px-4 py-2">
+                        <i class="bi bi-briefcase me-2"></i>Browse Jobs
+                    </a>
+                    {% if not user.is_authenticated %}
+                        <a href="{% url 'candidate_register' %}" class="btn btn-outline-light fw-semibold rounded-3 px-4 py-2">
+                            <i class="bi bi-person-plus me-2"></i>Sign Up
+                        </a>
+                    {% else %}
+                        <a href="{% url 'dashboard_redirect' %}" class="btn btn-outline-light fw-semibold rounded-3 px-4 py-2">
+                            <i class="bi bi-speedometer2 me-2"></i>Go to Dashboard
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Live Platform Summary Card -->
+            <div class="col-lg-4">
+                <div class="hf-card p-4 text-dark">
+                    <h6 class="text-uppercase text-muted small fw-bold mb-3">Live Platform Snapshot</h6>
+                    <div class="d-grid gap-3">
+                        <div class="d-flex align-items-center justify-content-between p-3 rounded-3 bg-light">
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="hf-icon-box"><i class="bi bi-briefcase"></i></span>
+                                <div>
+                                    <div class="fw-bold fs-5">{{ total_jobs_count }}</div>
+                                    <div class="small text-muted">Open Positions</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-between p-3 rounded-3 bg-light">
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="hf-icon-box"><i class="bi bi-building"></i></span>
+                                <div>
+                                    <div class="fw-bold fs-5">{{ total_companies_count }}</div>
+                                    <div class="small text-muted">Recruiter Accounts</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-between p-3 rounded-3 bg-light">
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="hf-icon-box"><i class="bi bi-people"></i></span>
+                                <div>
+                                    <div class="fw-bold fs-5">{{ total_candidates_count }}</div>
+                                    <div class="small text-muted">Registered Candidates</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Jobs Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <h2 class="fw-bold mb-1">Featured Jobs</h2>
+                <p class="text-muted mb-0">Handpicked opportunities from active hiring teams.</p>
+            </div>
+            <a href="{% url 'job_list' %}" class="btn btn-hf-outline btn-sm">View All Jobs</a>
+        </div>
+
+        {% if featured_jobs %}
+            <div class="row g-4">
+                {% for job in featured_jobs %}
+                    <div class="col-md-6 col-lg-4">
+                        {% include 'components/job_card.html' with job=job %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="hf-empty-state">
+                <i class="bi bi-briefcase fs-2 text-primary mb-2 d-block"></i>
+                <h5 class="fw-bold mb-1">No Featured Jobs Yet</h5>
+                <p class="text-muted mb-0">
+                    Active jobs posted by recruiters will appear here automatically.
+                </p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Latest Jobs Section -->
+<section class="py-4">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <h2 class="fw-bold mb-1">Latest Jobs</h2>
+                <p class="text-muted mb-0">Freshly published roles across technology and business.</p>
+            </div>
+            <a href="{% url 'job_list' %}" class="btn btn-hf-outline btn-sm">Browse Listings</a>
+        </div>
+
+        {% if latest_jobs %}
+            <div class="row g-4">
+                {% for job in latest_jobs %}
+                    <div class="col-md-6 col-lg-4">
+                        {% include 'components/job_card.html' with job=job %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="hf-empty-state">
+                <i class="bi bi-clock-history fs-2 text-primary mb-2 d-block"></i>
+                <h5 class="fw-bold mb-1">No Latest Jobs Published Yet</h5>
+                <p class="text-muted mb-0">
+                    Recruiters can sign in and publish open positions right away.
+                </p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Popular Categories Section -->
+<section id="categories" class="py-5">
+    <div class="container">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold mb-1">Popular Categories</h2>
+            <p class="text-muted mb-0">Explore career paths built around modern teams.</p>
+        </div>
+        <div class="row g-3">
+            {% for cat in categories %}
+                <div class="col-6 col-md-4 col-lg-3">
+                    <a href="{% url 'job_list' %}?category={{ cat.name|urlencode }}" class="text-decoration-none">
+                        <div class="hf-card hf-card-hover p-3 h-100 d-flex align-items-center gap-3">
+                            <span class="hf-icon-box flex-shrink-0">
+                                <i class="bi {{ cat.icon }}"></i>
+                            </span>
+                            <div>
+                                <div class="fw-semibold text-dark">{{ cat.name }}</div>
+                                <small class="text-muted">Browse roles</small>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- How HireFlow Works -->
+<section class="py-5 bg-white border-top border-bottom">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold mb-1">How HireFlow Works</h2>
+            <p class="text-muted mb-0">A simple, structured hiring flow for both candidates and recruiters.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="hf-card p-4 h-100">
+                    <span class="hf-step-number mb-3">1</span>
+                    <h5 class="fw-bold">Create Your Account</h5>
+                    <p class="text-muted mb-0">
+                        Sign up as a Candidate to build your profile and upload your resume, or register as a Recruiter for your company.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="hf-card p-4 h-100">
+                    <span class="hf-step-number mb-3">2</span>
+                    <h5 class="fw-bold">Connect &amp; Apply</h5>
+                    <p class="text-muted mb-0">
+                        Candidates search roles by skills or location and apply with one click. Recruiters review applications in one place.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="hf-card p-4 h-100">
+                    <span class="hf-step-number mb-3">3</span>
+                    <h5 class="fw-bold">Track &amp; Schedule</h5>
+                    <p class="text-muted mb-0">
+                        Follow clear status updates from Applied to Selected and coordinate online or in-person interviews effortlessly.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Why Choose HireFlow -->
+<section id="why-hireflow" class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold mb-1">Why Choose HireFlow</h2>
+            <p class="text-muted mb-0">Built for clarity, speed, and transparent communication.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="hf-card p-4 h-100">
+                    <span class="hf-icon-box mb-3"><i class="bi bi-funnel"></i></span>
+                    <h6 class="fw-bold">Smart Search &amp; Filters</h6>
+                    <p class="small text-muted mb-0">Narrow opportunities by category, remote preference, and experience level.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="hf-card p-4 h-100">
+                    <span class="hf-icon-box mb-3"><i class="bi bi-shield-lock"></i></span>
+                    <h6 class="fw-bold">Role-Based Security</h6>
+                    <p class="small text-muted mb-0">Strict backend access controls keep candidate and recruiter workspaces separate.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="hf-card p-4 h-100">
+                    <span class="hf-icon-box mb-3"><i class="bi bi-kanban"></i></span>
+                    <h6 class="fw-bold">Transparent Tracking</h6>
+                    <p class="small text-muted mb-0">Real-time application statuses replace guesswork after submitting a resume.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="hf-card p-4 h-100">
+                    <span class="hf-icon-box mb-3"><i class="bi bi-calendar-check"></i></span>
+                    <h6 class="fw-bold">Built-in Interviews</h6>
+                    <p class="small text-muted mb-0">Schedule online or in-person interviews with clear dates, links, and notes.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Candidate & Recruiter CTA -->
+<section id="for-recruiters" class="py-4">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="hf-card p-4 p-lg-5 h-100 border-0 shadow-sm" style="background: linear-gradient(135deg, #eef2ff, #ffffff);">
+                    <span class="badge bg-primary bg-opacity-10 text-primary mb-2 px-3 py-2 rounded-pill">For Job Seekers</span>
+                    <h3 class="fw-bold mb-2">Ready to land your next role?</h3>
+                    <p class="text-muted mb-4">
+                        Create your Candidate profile, upload your PDF resume, save interesting roles, and track every application.
+                    </p>
+                    <a href="{% url 'candidate_register' %}" class="btn btn-hf-primary">
+                        Create Candidate Account
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="hf-card p-4 p-lg-5 h-100 border-0 shadow-sm text-white" style="background: linear-gradient(135deg, #0f172a, #1e293b);">
+                    <span class="badge bg-light bg-opacity-10 text-white mb-2 px-3 py-2 rounded-pill">For Recruiters</span>
+                    <h3 class="fw-bold mb-2">Hiring great talent for your team?</h3>
+                    <p class="text-light opacity-75 mb-4">
+                        Set up your company profile, publish job openings, shortlist top applicants, and schedule interviews in minutes.
+                    </p>
+                    <a href="{% url 'recruiter_register' %}" class="btn btn-light fw-semibold rounded-3 px-4 py-2">
+                        Register as Recruiter
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

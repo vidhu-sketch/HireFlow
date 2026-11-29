@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block title %}Applicant: {{ application.candidate.get_full_name|default:application.candidate.username }} — HireFlow{% endblock %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-3">
+                {% include 'components/recruiter_sidebar.html' %}
+            </div>
+
+            <div class="col-lg-9">
+                <div class="mb-3">
+                    <a href="{% url 'job_applicants' application.job.pk %}" class="text-decoration-none small fw-semibold">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Applicants for {{ application.job.title }}
+                    </a>
+                </div>
+
+                <div class="hf-card p-4 p-md-5 mb-4">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-4">
+                        <div class="d-flex align-items-center gap-3">
+                            {% if candidate_profile.profile_image %}
+                                <img src="{{ candidate_profile.profile_image.url }}" alt="{{ application.candidate.get_full_name }}" class="rounded-circle object-fit-cover border" width="64" height="64">
+                            {% else %}
+                                <span class="hf-icon-box" style="width: 64px; height: 64px;"><i class="bi bi-person fs-3"></i></span>
+                            {% endif %}
+                            <div>
+                                <h1 class="h4 fw-bold mb-1">{{ application.candidate.get_full_name|default:application.candidate.username }}</h1>
+                                <div class="small text-muted">
+                                    Applied for <strong>{{ application.job.title }}</strong> on {{ application.applied_at|date:"M d, Y" }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            {% include 'components/status_badge.html' with status=application.status %}
+                            {% if application.resume %}
+                                <a href="{{ application.resume.url }}" target="_blank" rel="noopener" class="btn btn-hf-outline btn-sm">
+                                    <i class="bi bi-file-earmark-pdf text-danger me-1"></i> View Resume
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row g-3 p-3 rounded-3 bg-light mb-4 small">
+                        <div class="col-sm-4">
+                            <span class="text-muted d-block">Email</span>
+                            <strong>{{ application.candidate.email|default:"—" }}</strong>
+                        </div>
+                        <div class="col-sm-4">
+                            <span class="text-muted d-block">Phone</span>
+                            <strong>{{ candidate_profile.phone|default:"—" }}</strong>
+                        </div>
+                        <div class="col-sm-4">
+                            <span class="text-muted d-block">Location</span>
+                            <strong>{{ candidate_profile.location|default:"—" }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-2">Candidate Bio</h6>
+                        <p class="text-secondary mb-0">{{ candidate_profile.bio|default:"No bio provided." }}</p>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-2">Skills</h6>
+                        {% if candidate_profile.get_skills_list %}
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for skill in candidate_profile.get_skills_list %}
+                                    <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-medium">{{ skill }}</span>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-muted small mb-0">No skills listed.</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <h6 class="fw-bold mb-2">Cover Letter</h6>
+                        <p class="text-secondary mb-0" style="white-space: pre-line;">
+                            {{ application.cover_letter|default:"No cover letter submitted." }}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Status Management Card -->
+                <div class="hf-card p-4 mb-4">
+                    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+                        <h6 class="fw-bold mb-0">Update Application Status</h6>
+                        <a href="{% url 'schedule_interview' application.pk %}" class="btn btn-hf-primary btn-sm">
+                            <i class="bi bi-calendar-plus me-1"></i> Schedule Interview
+                        </a>
+                    </div>
+                    <form method="post" action="{% url 'update_application_status' application.pk %}" class="row g-3 align-items-end">
+                        {% csrf_token %}
+                        <div class="col-sm-8">
+                            <label for="{{ status_form.status.id_for_label }}" class="form-label">Hiring Stage</label>
+                            {{ status_form.status }}
+                        </div>
+                        <div class="col-sm-4 d-grid">
+                            <button type="submit" class="btn btn-hf-outline">Save Status</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Scheduled Interviews for This Applicant -->
+                <div class="hf-card p-4">
+                    <h6 class="fw-bold mb-3">Interviews for This Application</h6>
+                    {% if interviews %}
+                        <div class="d-grid gap-3">
+                            {% for interview in interviews %}
+                                <div class="p-3 rounded-3 bg-light d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+                                    <div>
+                                        <div class="d-flex align-items-center gap-2 mb-1">
+                                            <strong class="small">{{ interview.scheduled_date|date:"M d, Y" }} &middot; {{ interview.scheduled_time|time:"g:i A" }}</strong>
+                                            {% include 'components/status_badge.html' with status=interview.status %}
+                                        </div>
+                                        <div class="small text-muted">
+                                            {{ interview.interview_type }}
+                                            {% if interview.meeting_link %} &middot; <a href="{{ interview.meeting_link }}" target="_blank" rel="noopener">Meeting Link</a>{% endif %}
+                                            {% if interview.location %} &middot; {{ interview.location }}{% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <a href="{% url 'edit_interview' interview.pk %}" class="btn btn-outline-primary btn-sm">Edit</a>
+                                        {% if interview.status == 'Scheduled' %}
+                                            <form method="post" action="{% url 'cancel_interview' interview.pk %}" data-confirm="Cancel this interview?">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="next" value="{{ request.path }}">
+                                                <button type="submit" class="btn btn-outline-danger btn-sm">Cancel</button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted small mb-0">No interviews scheduled yet for this applicant.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

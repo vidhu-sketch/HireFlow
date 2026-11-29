@@ -1,0 +1,40 @@
+<aside class="hf-sidebar">
+    <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom gap-2">
+        <div class="d-flex align-items-center gap-3 overflow-hidden">
+            {% if user.profile.profile_image %}
+                <img src="{{ user.profile.profile_image.url }}" alt="{{ user.profile.company_name|default:user.username }}" class="rounded-circle object-fit-cover border flex-shrink-0" width="48" height="48">
+            {% else %}
+                <span class="hf-icon-box flex-shrink-0"><i class="bi bi-building"></i></span>
+            {% endif %}
+            <div class="overflow-hidden">
+                <div class="fw-bold text-truncate">{{ user.profile.company_name|default:user.username }}</div>
+                <div class="small text-muted text-truncate">{{ user.get_full_name|default:user.username }}</div>
+                <span class="hf-role-badge d-inline-block mt-1">{{ user.profile.role }}</span>
+            </div>
+        </div>
+        <button class="btn btn-hf-outline btn-sm d-lg-none flex-shrink-0" type="button" data-bs-toggle="collapse" data-bs-target="#recruiterSidebarNav" aria-expanded="false" aria-controls="recruiterSidebarNav">
+            <i class="bi bi-list"></i>
+        </button>
+    </div>
+
+    <nav id="recruiterSidebarNav" class="nav flex-column collapse d-lg-flex">
+        <a class="nav-link {% if request.resolver_match.url_name == 'recruiter_dashboard' %}active{% endif %}" href="{% url 'recruiter_dashboard' %}">
+            <i class="bi bi-speedometer2"></i> Overview
+        </a>
+        <a class="nav-link {% if request.resolver_match.url_name == 'recruiter_jobs' %}active{% endif %}" href="{% url 'recruiter_jobs' %}">
+            <i class="bi bi-briefcase"></i> Manage Jobs
+        </a>
+        <a class="nav-link {% if request.resolver_match.url_name == 'job_create' %}active{% endif %}" href="{% url 'job_create' %}">
+            <i class="bi bi-plus-circle"></i> Post New Job
+        </a>
+        <a class="nav-link {% if request.resolver_match.url_name == 'recruiter_applicants' or request.resolver_match.url_name == 'job_applicants' or request.resolver_match.url_name == 'applicant_detail' %}active{% endif %}" href="{% url 'recruiter_applicants' %}">
+            <i class="bi bi-people"></i> Applicants
+        </a>
+        <a class="nav-link {% if request.resolver_match.url_name == 'recruiter_interviews' or request.resolver_match.url_name == 'schedule_interview' or request.resolver_match.url_name == 'edit_interview' %}active{% endif %}" href="{% url 'recruiter_interviews' %}">
+            <i class="bi bi-calendar-event"></i> Interviews
+        </a>
+        <a class="nav-link {% if request.resolver_match.url_name == 'recruiter_profile' %}active{% endif %}" href="{% url 'recruiter_profile' %}">
+            <i class="bi bi-building-gear"></i> Company Profile
+        </a>
+    </nav>
+</aside>

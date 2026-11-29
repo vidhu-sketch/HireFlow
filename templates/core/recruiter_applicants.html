@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}Applicants — HireFlow{% endblock %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-3">
+                {% include 'components/recruiter_sidebar.html' %}
+            </div>
+
+            <div class="col-lg-9">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+                    <div>
+                        <h1 class="h4 fw-bold mb-1">
+                            {% if selected_job %}
+                                Applicants for {{ selected_job.title }}
+                            {% else %}
+                                All Applicants
+                            {% endif %}
+                        </h1>
+                        <p class="text-muted small mb-0">Review resumes, skills, and update candidate hiring stages.</p>
+                    </div>
+                    {% if selected_job %}
+                        <a href="{% url 'recruiter_applicants' %}" class="btn btn-hf-outline btn-sm">View All Jobs</a>
+                    {% endif %}
+                </div>
+
+                <!-- Filters -->
+                <form method="get" action="{% url 'recruiter_applicants' %}" class="hf-card p-3 mb-4">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-5">
+                            <label for="filter_job" class="form-label small mb-1">Filter by Job</label>
+                            <select id="filter_job" name="job" class="form-select form-select-sm">
+                                <option value="">All My Jobs</option>
+                                {% for job in my_jobs %}
+                                    <option value="{{ job.pk }}" {% if selected_job_id == job.pk|stringformat:"s" %}selected{% endif %}>
+                                        {{ job.title }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="filter_status" class="form-label small mb-1">Filter by Status</label>
+                            <select id="filter_status" name="status" class="form-select form-select-sm">
+                                <option value="">All Statuses</option>
+                                {% for value, label in status_choices %}
+                                    <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-grid">
+                            <button type="submit" class="btn btn-hf-primary btn-sm">Filter</button>
+                        </div>
+                    </div>
+                </form>
+
+                {% if applications %}
+                    <div class="hf-card overflow-hidden">
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Candidate</th>
+                                        <th>Applied For</th>
+                                        <th>Skills &amp; Location</th>
+                                        <th>Status</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for app in applications %}
+                                        <tr>
+                                            <td>
+                                                <div class="fw-semibold">{{ app.candidate.get_full_name|default:app.candidate.username }}</div>
+                                                <div class="small text-muted">{{ app.applied_at|date:"M d, Y" }}</div>
+                                            </td>
+                                            <td class="small">{{ app.job.title }}</td>
+                                            <td class="small">
+                                                <div class="text-muted">{{ app.candidate.profile.location|default:"—" }}</div>
+                                                <div class="text-truncate" style="max-width: 190px;">
+                                                    {{ app.candidate.profile.skills|default:"No skills listed" }}
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <form method="post" action="{% url 'update_application_status' app.pk %}" class="d-flex align-items-center gap-1">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                                    <select name="status" class="form-select form-select-sm" style="min-width: 135px;" onchange="this.form.submit()">
+                                                        {% for value, label in status_choices %}
+                                                            <option value="{{ value }}" {% if app.status == value %}selected{% endif %}>
+                                                                {{ label }}
+                                                            </option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </form>
+                                            </td>
+                                            <td class="text-end">
+                                                <div class="d-inline-flex gap-1">
+                                                    {% if app.resume %}
+                                                        <a href="{{ app.resume.url }}" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm" title="View PDF Resume">
+                                                            <i class="bi bi-file-earmark-pdf text-danger"></i>
+                                                        </a>
+                                                    {% endif %}
+                                                    <a href="{% url 'applicant_detail' app.pk %}" class="btn btn-hf-outline btn-sm">
+                                                        Profile
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="hf-empty-state">
+                        <i class="bi bi-people fs-1 text-primary mb-2 d-block"></i>
+                        <h5 class="fw-bold mb-1">No Applicants Found</h5>
+                        <p class="text-muted mb-0">Applications matching your filter criteria will appear here.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

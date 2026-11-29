@@ -1,0 +1,64 @@
+<div class="hf-card hf-card-hover p-4 h-100 d-flex flex-column justify-content-between position-relative">
+    <div>
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-1 small">
+                {{ job.category }}
+            </span>
+            <div class="d-flex align-items-center gap-1 position-relative z-2">
+                <span class="badge bg-light text-dark border rounded-pill px-2 py-1 small">
+                    {{ job.remote_type }}
+                </span>
+                {% if user.is_authenticated and user.profile.is_candidate %}
+                    <form method="post" action="{% url 'toggle_save_job' job.pk %}" class="d-inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        {% if saved_job_ids and job.id in saved_job_ids %}
+                            <button type="submit" class="btn btn-sm btn-primary rounded-circle p-1 px-2" title="Remove from saved jobs">
+                                <i class="bi bi-bookmark-fill"></i>
+                            </button>
+                        {% else %}
+                            <button type="submit" class="btn btn-sm btn-outline-secondary rounded-circle p-1 px-2" title="Save job">
+                                <i class="bi bi-bookmark"></i>
+                            </button>
+                        {% endif %}
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+
+        <h5 class="fw-bold mb-1">
+            <a href="{% url 'job_detail' job.pk %}" class="text-decoration-none text-dark stretched-link">
+                {{ job.title }}
+            </a>
+        </h5>
+
+        <div class="text-muted small mb-3">
+            <span class="fw-semibold text-secondary">{{ job.company_name }}</span>
+            <span class="mx-1">&middot;</span>
+            <i class="bi bi-geo-alt"></i> {{ job.location }}
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <span class="badge bg-secondary bg-opacity-10 text-secondary rounded-3 fw-medium">
+                <i class="bi bi-clock me-1"></i>{{ job.employment_type }}
+            </span>
+            <span class="badge bg-success bg-opacity-10 text-success rounded-3 fw-medium">
+                <i class="bi bi-cash-stack me-1"></i>{{ job.get_salary_display }}
+            </span>
+            {% if applied_job_ids and job.id in applied_job_ids %}
+                <span class="badge bg-info bg-opacity-10 text-info-emphasis rounded-3 fw-medium">
+                    <i class="bi bi-check2-circle me-1"></i>Applied
+                </span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="pt-3 border-top d-flex justify-content-between align-items-center small text-muted">
+        <span>
+            <i class="bi bi-calendar3 me-1"></i>{{ job.created_at|timesince }} ago
+        </span>
+        <span class="text-primary fw-semibold">
+            View Details <i class="bi bi-arrow-right"></i>
+        </span>
+    </div>
+</div>

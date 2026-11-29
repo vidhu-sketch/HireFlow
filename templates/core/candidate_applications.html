@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}My Applications — HireFlow{% endblock %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-3">
+                {% include 'components/candidate_sidebar.html' %}
+            </div>
+
+            <div class="col-lg-9">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h1 class="h4 fw-bold mb-1">Application Tracking</h1>
+                        <p class="text-muted small mb-0">Follow every application through each hiring stage.</p>
+                    </div>
+                    <a href="{% url 'job_list' %}" class="btn btn-hf-primary btn-sm">Find More Jobs</a>
+                </div>
+
+                {% if applications %}
+                    <div class="d-grid gap-3">
+                        {% for app in applications %}
+                            <div class="hf-card p-4">
+                                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+                                    <div>
+                                        <h5 class="fw-bold mb-1">
+                                            <a href="{% url 'job_detail' app.job.pk %}" class="text-decoration-none text-dark">
+                                                {{ app.job.title }}
+                                            </a>
+                                        </h5>
+                                        <div class="small text-muted">
+                                            <strong>{{ app.job.company_name }}</strong> &middot; {{ app.job.location }} &middot;
+                                            Applied on {{ app.applied_at|date:"M d, Y" }}
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        {% include 'components/status_badge.html' with status=app.status %}
+                                        {% if app.resume %}
+                                            <a href="{{ app.resume.url }}" target="_blank" rel="noopener" class="btn btn-hf-outline btn-sm">
+                                                <i class="bi bi-file-earmark-pdf text-danger"></i> Resume
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                {% if app.status == 'Rejected' %}
+                                    <div class="alert alert-danger bg-opacity-10 border-0 small mb-0 rounded-3">
+                                        <i class="bi bi-x-circle me-1"></i>
+                                        This application was marked as <strong>Rejected</strong>. Keep applying — new opportunities are added regularly.
+                                    </div>
+                                {% else %}
+                                    {% with current_step=app.get_timeline_step %}
+                                        <div class="hf-timeline">
+                                            {% for step in timeline_steps %}
+                                                <div class="hf-timeline-step {% if forloop.counter0 < current_step %}is-done{% elif forloop.counter0 == current_step %}is-current{% endif %}">
+                                                    {{ forloop.counter }}. {{ step }}
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    {% endwith %}
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="hf-empty-state">
+                        <i class="bi bi-file-earmark-text fs-1 text-primary mb-2 d-block"></i>
+                        <h5 class="fw-bold mb-1">No Applications Yet</h5>
+                        <p class="text-muted mb-3">Explore active job openings and submit your first application.</p>
+                        <a href="{% url 'job_list' %}" class="btn btn-hf-primary">Browse Jobs</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

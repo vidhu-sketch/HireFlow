@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ job.title }} at {{ job.company_name }} — HireFlow{% endblock %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        <div class="mb-3">
+            <a href="{% url 'job_list' %}" class="text-decoration-none small fw-semibold">
+                <i class="bi bi-arrow-left me-1"></i> Back to All Jobs
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <!-- Main Job Details -->
+            <div class="col-lg-8">
+                <div class="hf-card p-4 p-md-5">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                        <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2">
+                            {{ job.category }}
+                        </span>
+                        <span class="badge bg-light text-dark border rounded-pill px-3 py-2">
+                            {{ job.remote_type }}
+                        </span>
+                        {% if not job.is_active %}
+                            <span class="badge bg-secondary rounded-pill px-3 py-2">Inactive</span>
+                        {% elif job.is_expired %}
+                            <span class="badge bg-danger rounded-pill px-3 py-2">Deadline Passed</span>
+                        {% else %}
+                            <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-2">Open</span>
+                        {% endif %}
+                    </div>
+
+                    <h1 class="h2 fw-bold mb-2">{{ job.title }}</h1>
+                    <p class="text-muted fs-6 mb-4">
+                        <strong class="text-dark">{{ job.company_name }}</strong>
+                        <span class="mx-2">&middot;</span>
+                        <i class="bi bi-geo-alt"></i> {{ job.location }}
+                    </p>
+
+                    <div class="row g-3 p-3 rounded-3 bg-light mb-4 small">
+                        <div class="col-sm-6 col-md-3">
+                            <span class="text-muted d-block">Employment Type</span>
+                            <strong>{{ job.employment_type }}</strong>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <span class="text-muted d-block">Experience</span>
+                            <strong>{{ job.experience_level }}</strong>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <span class="text-muted d-block">Salary</span>
+                            <strong>{{ job.get_salary_display }}</strong>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <span class="text-muted d-block">Deadline</span>
+                            <strong>{{ job.deadline|date:"M d, Y" }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <h5 class="fw-bold mb-2">Job Description</h5>
+                        <p class="text-secondary mb-0" style="white-space: pre-line;">{{ job.description }}</p>
+                    </div>
+
+                    <div class="mb-4">
+                        <h5 class="fw-bold mb-2">Key Responsibilities</h5>
+                        <p class="text-secondary mb-0" style="white-space: pre-line;">{{ job.responsibilities }}</p>
+                    </div>
+
+                    <div class="mb-4">
+                        <h5 class="fw-bold mb-2">Requirements</h5>
+                        <p class="text-secondary mb-0" style="white-space: pre-line;">{{ job.requirements }}</p>
+                    </div>
+
+                    <div>
+                        <h5 class="fw-bold mb-2">Skills Required</h5>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for skill in job.get_skills_list %}
+                                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-medium">
+                                    {{ skill }}
+                                </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Sidebar -->
+            <div class="col-lg-4">
+                <div class="hf-card p-4 mb-4">
+                    <h5 class="fw-bold mb-3">Application Summary</h5>
+                    <ul class="list-unstyled small d-grid gap-2 mb-4">
+                        <li class="d-flex justify-content-between">
+                            <span class="text-muted">Posted On</span>
+                            <strong>{{ job.created_at|date:"M d, Y" }}</strong>
+                        </li>
+                        <li class="d-flex justify-content-between">
+                            <span class="text-muted">Apply Before</span>
+                            <strong>{{ job.deadline|date:"M d, Y" }}</strong>
+                        </li>
+                        <li class="d-flex justify-content-between">
+                            <span class="text-muted">Work Mode</span>
+                            <strong>{{ job.remote_type }}</strong>
+                        </li>
+                    </ul>
+
+                    {% if is_owner %}
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'job_edit' job.pk %}" class="btn btn-hf-primary">
+                                <i class="bi bi-pencil-square me-1"></i> Edit This Job
+                            </a>
+                            <a href="{% url 'recruiter_jobs' %}" class="btn btn-hf-outline">
+                                Manage My Jobs
+                            </a>
+                        </div>
+                    {% elif is_recruiter %}
+                        <div class="alert alert-warning small mb-0 rounded-3">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Recruiter accounts cannot apply to job listings.
+                        </div>
+                    {% elif is_candidate %}
+                        <div class="d-grid gap-2">
+                            {% if existing_application %}
+                                <div class="alert alert-success small rounded-3 mb-2">
+                                    <i class="bi bi-check-circle-fill me-1"></i>
+                                    You applied on {{ existing_application.applied_at|date:"M d, Y" }}.
+                                    Current status: <strong>{{ existing_application.status }}</strong>
+                                </div>
+                                <a href="{% url 'candidate_applications' %}" class="btn btn-hf-outline">
+                                    Track Application
+                                </a>
+                            {% elif job.is_expired %}
+                                <div class="alert alert-danger small rounded-3 mb-0">
+                                    <i class="bi bi-calendar-x me-1"></i>
+                                    Applications are closed because the deadline ({{ job.deadline|date:"M d, Y" }}) has passed.
+                                </div>
+                            {% elif not job.is_active %}
+                                <div class="alert alert-secondary small rounded-3 mb-0">
+                                    This job is currently inactive.
+                                </div>
+                            {% else %}
+                                <a href="{% url 'apply_for_job' job.pk %}" class="btn btn-hf-primary">
+                                    <i class="bi bi-send me-1"></i> Apply Now
+                                </a>
+                            {% endif %}
+
+                            <form method="post" action="{% url 'toggle_save_job' job.pk %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{{ request.path }}">
+                                {% if is_saved %}
+                                    <button type="submit" class="btn btn-outline-primary w-100 rounded-3">
+                                        <i class="bi bi-bookmark-fill me-1"></i> Saved (Click to Remove)
+                                    </button>
+                                {% else %}
+                                    <button type="submit" class="btn btn-hf-outline w-100">
+                                        <i class="bi bi-bookmark me-1"></i> Save Job
+                                    </button>
+                                {% endif %}
+                            </form>
+                        </div>
+                    {% elif job.is_expired %}
+                        <div class="alert alert-danger small mb-0 rounded-3">
+                            <i class="bi bi-calendar-x me-1"></i>
+                            Applications are closed because the deadline ({{ job.deadline|date:"M d, Y" }}) has passed.
+                        </div>
+                    {% elif not job.is_active %}
+                        <div class="alert alert-secondary small mb-0 rounded-3">
+                            This job is currently inactive.
+                        </div>
+                    {% else %}
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-hf-primary">
+                                Log In as Candidate to Apply
+                            </a>
+                            <a href="{% url 'candidate_register' %}" class="btn btn-hf-outline">
+                                Create Candidate Account
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
