@@ -2,6 +2,8 @@
 Views for HireFlow (Homepage, Authentication, Jobs, and Role-Based Dashboards).
 """
 
+import json
+
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
@@ -24,6 +26,7 @@ from core.forms import (
     RecruiterProfileForm,
     RecruiterRegistrationForm,
 )
+from core.live_jobs import sync_remotive_jobs
 from core.models import Application, Interview, Job, Profile, SavedJob
 
 
@@ -88,6 +91,7 @@ def job_list(request):
     employment_type = request.GET.get('employment_type', '').strip()
     experience_level = request.GET.get('experience_level', '').strip()
     remote_type = request.GET.get('remote_type', '').strip()
+    source = request.GET.get('source', '').strip()
 
     if query:
         jobs_queryset = jobs_queryset.filter(
@@ -112,6 +116,11 @@ def job_list(request):
     if remote_type:
         jobs_queryset = jobs_queryset.filter(remote_type=remote_type)
 
+    if source == 'live':
+        jobs_queryset = jobs_queryset.filter(is_external=True)
+    elif source == 'hireflow':
+        jobs_queryset = jobs_queryset.filter(is_external=False)
+
     paginator = Paginator(jobs_queryset, 6)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
@@ -120,6 +129,14 @@ def job_list(request):
     query_params = request.GET.copy()
     query_params.pop('page', None)
     saved_job_ids, applied_job_ids = _get_candidate_job_sets(request.user)
+
+    can_sync_live_jobs = (
+        request.user.is_authenticated
+        and (
+            request.user.is_staff
+            or (hasattr(request.user, 'profile') and request.user.profile.is_recruiter())
+        )
+    )
 
     context = {
         'jobs': page_obj,
@@ -131,6 +148,7 @@ def job_list(request):
         'selected_employment_type': employment_type,
         'selected_experience_level': experience_level,
         'selected_remote_type': remote_type,
+        'selected_source': source,
         'category_choices': Job.CATEGORY_CHOICES,
         'employment_type_choices': Job.EMPLOYMENT_TYPE_CHOICES,
         'experience_level_choices': Job.EXPERIENCE_LEVEL_CHOICES,
@@ -138,8 +156,73 @@ def job_list(request):
         'filter_querystring': query_params.urlencode(),
         'saved_job_ids': saved_job_ids,
         'applied_job_ids': applied_job_ids,
+        'can_sync_live_jobs': can_sync_live_jobs,
     }
     return render(request, 'core/job_list.html', context)
+
+
+def _build_google_job_schema(job):
+    """Build Google Jobs JobPosting JSON-LD structured data for SEO indexing."""
+    employment_map = {
+        'Full-time': 'FULL_TIME',
+        'Part-time': 'PART_TIME',
+        'Contract': 'CONTRACTOR',
+        'Internship': 'INTERN',
+    }
+    schema = {
+        '@context': 'https://schema.org/',
+        '@type': 'JobPosting',
+        'title': job.title,
+        'description': job.description,
+        'datePosted': job.created_at.date().isoformat(),
+        'validThrough': job.deadline.isoformat(),
+        'employmentType': employment_map.get(job.employment_type, 'FULL_TIME'),
+        'hiringOrganization': {
+            '@type': 'Organization',
+            'name': job.company_name,
+        },
+        'jobLocation': {
+            '@type': 'Place',
+            'address': {
+                '@type': 'PostalAddress',
+                'addressLocality': job.location,
+            },
+        },
+    }
+    if job.remote_type == 'Remote':
+        schema['jobLocationType'] = 'TELECOMMUTE'
+
+    return json.dumps(schema).replace('</', '<\\/')
+
+
+@login_required
+@require_POST
+def refresh_live_jobs(request):
+    """Allow Recruiters or Staff to fetch the latest live jobs from Remotive."""
+    is_allowed = request.user.is_staff or (
+        hasattr(request.user, 'profile') and request.user.profile.is_recruiter()
+    )
+    if not is_allowed:
+        return render(
+            request,
+            'core/403.html',
+            {'denied_message': 'Only Recruiters or Admins can refresh the live job feed.'},
+            status=403,
+        )
+
+    try:
+        created, updated = sync_remotive_jobs(limit=20)
+        messages.success(
+            request,
+            f'Live jobs synced from Remotive: {created} new, {updated} updated.',
+        )
+    except Exception:
+        messages.error(
+            request,
+            'Could not reach the live job feed right now. Please try again shortly.',
+        )
+
+    return redirect('job_list')
 
 
 def job_detail(request, pk):
@@ -176,6 +259,7 @@ def job_detail(request, pk):
         'is_recruiter': is_recruiter,
         'existing_application': existing_application,
         'is_saved': is_saved,
+        'job_schema_json': _build_google_job_schema(job),
     }
     return render(request, 'core/job_detail.html', context)
 
@@ -348,8 +432,15 @@ def candidate_profile(request):
 
 @candidate_required
 def apply_for_job(request, pk):
-    """Allow a Candidate to apply for an active, non-expired job once."""
+    """Allow a Candidate to apply for an active, non-expired internal job once."""
     job = get_object_or_404(Job, pk=pk)
+
+    if job.is_external:
+        messages.info(
+            request,
+            f'This live job comes from {job.source_name}. Use the external apply link on the job page.',
+        )
+        return redirect('job_detail', pk=job.pk)
 
     if not job.is_active:
         messages.warning(request, 'You cannot apply to an inactive job.')

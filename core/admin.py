@@ -20,6 +20,8 @@ class JobAdmin(admin.ModelAdmin):
         'title',
         'company_name',
         'recruiter',
+        'source_name',
+        'is_external',
         'category',
         'employment_type',
         'remote_type',
@@ -27,7 +29,7 @@ class JobAdmin(admin.ModelAdmin):
         'is_active',
         'created_at',
     )
-    list_filter = ('category', 'employment_type', 'experience_level', 'remote_type', 'is_active')
+    list_filter = ('is_external', 'source_name', 'category', 'employment_type', 'experience_level', 'remote_type', 'is_active')
     search_fields = ('title', 'company_name', 'location', 'skills_required', 'description')
     readonly_fields = ('created_at', 'updated_at')
 

@@ -2,23 +2,19 @@
     <div class="container">
         <div class="row g-4 pb-4 border-bottom border-secondary border-opacity-25">
             <div class="col-lg-5">
-                <div class="d-flex align-items-center gap-2 mb-3">
-                    <span class="hf-brand-badge">
-                        <i class="bi bi-briefcase-fill"></i>
-                    </span>
-                    <span class="fs-5 fw-bold text-white">HireFlow</span>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="hf-brand-mark">H</span>
+                    <span class="fw-bold text-white fs-5">HireFlow</span>
                 </div>
-                <p class="text-secondary mb-2">
-                    Find your opportunity. Build your future.
-                </p>
+                <p class="text-light mb-1">Find your opportunity. Build your future.</p>
                 <p class="small text-secondary mb-0">
-                    A modern recruitment &amp; applicant tracking platform connecting job seekers and hiring teams.
+                    Smart recruitment and applicant tracking connecting job seekers and hiring teams.
                 </p>
             </div>
 
             <div class="col-6 col-lg-2">
-                <h6 class="text-white fw-semibold mb-3">Candidates</h6>
-                <ul class="list-unstyled small d-grid gap-2">
+                <h6 class="fw-semibold text-white small mb-2">Candidates</h6>
+                <ul class="list-unstyled small d-grid gap-1 mb-0">
                     <li><a href="{% url 'job_list' %}">Find Jobs</a></li>
                     <li><a href="{% url 'candidate_register' %}">Create Account</a></li>
                     <li><a href="{% url 'login' %}">Candidate Login</a></li>
@@ -26,27 +22,27 @@
             </div>
 
             <div class="col-6 col-lg-2">
-                <h6 class="text-white fw-semibold mb-3">Recruiters</h6>
-                <ul class="list-unstyled small d-grid gap-2">
+                <h6 class="fw-semibold text-white small mb-2">Recruiters</h6>
+                <ul class="list-unstyled small d-grid gap-1 mb-0">
                     <li><a href="{% url 'recruiter_register' %}">Hire Talent</a></li>
                     <li><a href="{% url 'login' %}">Recruiter Login</a></li>
-                    <li><a href="{% url 'home' %}#for-recruiters">How It Works</a></li>
+                    <li><a href="{% url 'home' %}#for-recruiters">Post a Role</a></li>
                 </ul>
             </div>
 
             <div class="col-lg-3">
-                <h6 class="text-white fw-semibold mb-3">Platform</h6>
-                <ul class="list-unstyled small d-grid gap-2">
+                <h6 class="fw-semibold text-white small mb-2">Explore</h6>
+                <ul class="list-unstyled small d-grid gap-1 mb-0">
                     <li><a href="{% url 'home' %}">Home</a></li>
-                    <li><a href="{% url 'home' %}#categories">Popular Categories</a></li>
-                    <li><a href="{% url 'home' %}#why-hireflow">Why HireFlow</a></li>
+                    <li><a href="{% url 'home' %}#categories">Browse Categories</a></li>
+                    <li><a href="{% url 'job_list' %}?source=live">Live External Feed</a></li>
                 </ul>
             </div>
         </div>
 
         <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center pt-3 small text-secondary">
-            <span>&copy; 2026 HireFlow. Built with Django, Bootstrap 5 &amp; MySQL.</span>
-            <span class="mt-2 mt-sm-0">Smart Recruitment &amp; Applicant Tracking System</span>
+            <span>&copy; 2026 HireFlow</span>
+            <span class="mt-1 mt-sm-0">Built with Django, Bootstrap 5 &amp; MySQL</span>
         </div>
     </div>
 </footer>

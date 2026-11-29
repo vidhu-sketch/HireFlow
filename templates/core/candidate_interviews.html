@@ -11,10 +11,10 @@
             </div>
 
             <div class="col-lg-9">
-                <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 pb-3 mb-4 border-bottom">
                     <div>
                         <h1 class="h4 fw-bold mb-1">My Interviews</h1>
-                        <p class="text-muted small mb-0">View upcoming interview schedules, meeting links, and instructions.</p>
+                        <p class="small text-muted mb-0">View upcoming interview times, meeting links, and recruiter notes.</p>
                     </div>
                     <a href="{% url 'candidate_applications' %}" class="btn btn-hf-outline btn-sm">My Applications</a>
                 </div>
@@ -22,14 +22,14 @@
                 {% if interviews %}
                     <div class="d-grid gap-3">
                         {% for interview in interviews %}
-                            <div class="hf-card p-4">
+                            <div class="hf-panel p-4">
                                 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-2 mb-2">
                                     <div>
-                                        <h5 class="fw-bold mb-1">{{ interview.application.job.title }}</h5>
-                                        <div class="small text-muted">
-                                            <strong>{{ interview.application.job.company_name }}</strong> &middot;
+                                        <h2 class="h6 fw-semibold mb-1">{{ interview.application.job.title }}</h2>
+                                        <div class="small text-muted hf-tabular">
+                                            <strong class="text-dark">{{ interview.application.job.company_name }}</strong> &middot;
                                             {{ interview.scheduled_date|date:"M d, Y" }} at {{ interview.scheduled_time|time:"g:i A" }} &middot;
-                                            <span class="badge bg-light text-dark border">{{ interview.interview_type }}</span>
+                                            <span class="hf-tag">{{ interview.interview_type }}</span>
                                         </div>
                                     </div>
                                     {% include 'components/status_badge.html' with status=interview.status %}
@@ -38,7 +38,7 @@
                                 {% if interview.interview_type == 'Online' and interview.meeting_link %}
                                     <div class="mt-2 small">
                                         <strong>Meeting Link:</strong>
-                                        <a href="{{ interview.meeting_link }}" target="_blank" rel="noopener" class="fw-semibold">
+                                        <a href="{{ interview.meeting_link }}" target="_blank" rel="noopener">
                                             {{ interview.meeting_link }}
                                         </a>
                                     </div>
@@ -46,12 +46,12 @@
 
                                 {% if interview.location %}
                                     <div class="mt-2 small text-muted">
-                                        <i class="bi bi-geo-alt me-1"></i><strong>Location:</strong> {{ interview.location }}
+                                        <strong>Location:</strong> {{ interview.location }}
                                     </div>
                                 {% endif %}
 
                                 {% if interview.notes %}
-                                    <div class="mt-3 p-3 rounded-3 bg-light small">
+                                    <div class="mt-3 hf-surface-subtle p-3 small">
                                         <strong class="d-block mb-1">Recruiter Notes</strong>
                                         {{ interview.notes }}
                                     </div>
@@ -61,10 +61,9 @@
                     </div>
                 {% else %}
                     <div class="hf-empty-state">
-                        <i class="bi bi-calendar-check fs-1 text-primary mb-2 d-block"></i>
-                        <h5 class="fw-bold mb-1">No Interviews Scheduled Yet</h5>
-                        <p class="text-muted mb-3">When a recruiter schedules an interview for your application, details will appear here.</p>
-                        <a href="{% url 'candidate_applications' %}" class="btn btn-hf-primary">View My Applications</a>
+                        <h3 class="h6 fw-bold mb-1">No Interviews Scheduled Yet</h3>
+                        <p class="small text-muted mb-3">When a recruiter schedules an interview for your application, details will appear here.</p>
+                        <a href="{% url 'candidate_applications' %}" class="btn btn-hf-primary btn-sm">View Applications</a>
                     </div>
                 {% endif %}
             </div>

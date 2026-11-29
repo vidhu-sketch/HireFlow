@@ -8,17 +8,16 @@
         <div class="row justify-content-center">
             <div class="col-lg-7">
                 <div class="hf-auth-card p-4 p-md-5">
-                    <div class="text-center mb-4">
-                        <span class="hf-icon-box mb-3"><i class="bi bi-person-plus"></i></span>
-                        <h1 class="h3 fw-bold mb-1">Create Candidate Account</h1>
-                        <p class="text-muted small mb-0">Find jobs, upload your resume, and track your applications.</p>
+                    <div class="mb-4">
+                        <h1 class="h4 fw-bold mb-1">Create Candidate Account</h1>
+                        <p class="small text-muted mb-0">Build your profile, upload your resume, and track applications.</p>
                     </div>
 
-                    <form method="post" novalidate>
+                    <form method="post" novalidate data-loading-text="Creating account...">
                         {% csrf_token %}
 
                         {% if form.non_field_errors %}
-                            <div class="alert alert-danger rounded-3 small">{{ form.non_field_errors }}</div>
+                            <div class="alert alert-danger small rounded-2 py-2">{{ form.non_field_errors }}</div>
                         {% endif %}
 
                         <div class="row g-3">
@@ -56,7 +55,7 @@
                                 <label for="{{ form.password1.id_for_label }}" class="form-label">Password</label>
                                 <div class="input-group">
                                     {{ form.password1 }}
-                                    <button class="btn btn-outline-secondary" type="button" data-toggle-password aria-label="Toggle password">
+                                    <button class="btn btn-hf-outline" type="button" data-toggle-password aria-label="Toggle password">
                                         <i class="bi bi-eye"></i>
                                     </button>
                                 </div>
@@ -66,7 +65,7 @@
                                 <label for="{{ form.password2.id_for_label }}" class="form-label">Confirm Password</label>
                                 <div class="input-group">
                                     {{ form.password2 }}
-                                    <button class="btn btn-outline-secondary" type="button" data-toggle-password aria-label="Toggle confirm password">
+                                    <button class="btn btn-hf-outline" type="button" data-toggle-password aria-label="Toggle confirm password">
                                         <i class="bi bi-eye"></i>
                                     </button>
                                 </div>
@@ -75,14 +74,14 @@
                         </div>
 
                         <div class="d-grid mt-4">
-                            <button type="submit" class="btn btn-hf-primary py-2">Create Candidate Account</button>
+                            <button type="submit" class="btn btn-hf-primary">Create Candidate Account</button>
                         </div>
                     </form>
 
-                    <div class="text-center small text-muted mt-4">
-                        Already have an account? <a href="{% url 'login' %}" class="fw-semibold text-decoration-none">Log In</a>
-                        <br>
-                        Hiring for a company? <a href="{% url 'recruiter_register' %}" class="fw-semibold text-decoration-none">Sign Up as Recruiter</a>
+                    <div class="pt-3 mt-4 border-top text-center small text-muted">
+                        Already have an account? <a href="{% url 'login' %}" class="fw-medium text-decoration-none">Log in</a>
+                        <span class="mx-2">&middot;</span>
+                        Hiring? <a href="{% url 'recruiter_register' %}" class="fw-medium text-decoration-none">Register as Recruiter</a>
                     </div>
                 </div>
             </div>

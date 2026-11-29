@@ -9,6 +9,7 @@ urlpatterns = [
     # Public pages & job discovery
     path('', views.home, name='home'),
     path('jobs/', views.job_list, name='job_list'),
+    path('jobs/sync-live/', views.refresh_live_jobs, name='refresh_live_jobs'),
     path('jobs/<int:pk>/', views.job_detail, name='job_detail'),
 
     # Authentication & registration

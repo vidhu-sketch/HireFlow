@@ -11,23 +11,21 @@
             </div>
 
             <div class="col-lg-9">
-                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 pb-3 mb-4 border-bottom">
                     <div>
                         <h1 class="h4 fw-bold mb-1">My Job Postings</h1>
-                        <p class="text-muted small mb-0">Create, update, activate/deactivate, delete, or review applicants.</p>
+                        <p class="small text-muted mb-0">Edit, pause or activate, delete, or review applicants per role.</p>
                     </div>
-                    <a href="{% url 'job_create' %}" class="btn btn-hf-primary btn-sm">
-                        <i class="bi bi-plus-lg me-1"></i> Post New Job
-                    </a>
+                    <a href="{% url 'job_create' %}" class="btn btn-hf-primary btn-sm">Post New Job</a>
                 </div>
 
                 {% if jobs %}
-                    <div class="hf-card overflow-hidden">
+                    <div class="hf-panel overflow-hidden">
                         <div class="table-responsive">
                             <table class="table align-middle mb-0">
-                                <thead class="table-light">
+                                <thead>
                                     <tr>
-                                        <th>Job Title</th>
+                                        <th>Role</th>
                                         <th>Applicants</th>
                                         <th>Deadline</th>
                                         <th>Status</th>
@@ -38,39 +36,39 @@
                                     {% for job in jobs %}
                                         <tr>
                                             <td>
-                                                <a href="{% url 'job_detail' job.pk %}" class="fw-semibold text-decoration-none text-dark">
+                                                <a href="{% url 'job_detail' job.pk %}" class="fw-medium text-decoration-none text-dark">
                                                     {{ job.title }}
                                                 </a>
                                                 <div class="small text-muted">{{ job.location }} &middot; {{ job.employment_type }}</div>
                                             </td>
-                                            <td>
-                                                <a href="{% url 'job_applicants' job.pk %}" class="btn btn-light btn-sm border rounded-pill px-3">
-                                                    <i class="bi bi-people me-1"></i>{{ job.applicant_count }}
+                                            <td class="hf-tabular">
+                                                <a href="{% url 'job_applicants' job.pk %}" class="btn btn-hf-outline btn-sm">
+                                                    {{ job.applicant_count }} applicant{{ job.applicant_count|pluralize }}
                                                 </a>
                                             </td>
-                                            <td class="small">{{ job.deadline|date:"M d, Y" }}</td>
+                                            <td class="small text-muted hf-tabular">{{ job.deadline|date:"M d, Y" }}</td>
                                             <td>
                                                 {% if job.is_active %}
-                                                    <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-1">Active</span>
+                                                    <span class="hf-badge hf-badge-selected">Active</span>
                                                 {% else %}
-                                                    <span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill px-3 py-1">Inactive</span>
+                                                    <span class="hf-badge hf-badge-applied">Paused</span>
                                                 {% endif %}
                                             </td>
                                             <td class="text-end">
                                                 <div class="d-inline-flex gap-1">
-                                                    <a href="{% url 'job_edit' job.pk %}" class="btn btn-outline-primary btn-sm" title="Edit">
-                                                        <i class="bi bi-pencil"></i>
+                                                    <a href="{% url 'job_edit' job.pk %}" class="btn btn-hf-outline btn-sm" title="Edit">
+                                                        Edit
                                                     </a>
                                                     <form method="post" action="{% url 'job_toggle_active' job.pk %}" class="d-inline">
                                                         {% csrf_token %}
-                                                        <button type="submit" class="btn btn-outline-secondary btn-sm" title="{% if job.is_active %}Deactivate{% else %}Activate{% endif %}">
-                                                            <i class="bi {% if job.is_active %}bi-pause-circle{% else %}bi-play-circle{% endif %}"></i>
+                                                        <button type="submit" class="btn btn-hf-outline btn-sm" title="{% if job.is_active %}Deactivate{% else %}Activate{% endif %}">
+                                                            {% if job.is_active %}Pause{% else %}Activate{% endif %}
                                                         </button>
                                                     </form>
                                                     <form method="post" action="{% url 'job_delete' job.pk %}" class="d-inline" data-confirm="Delete '{{ job.title }}'? This action cannot be undone.">
                                                         {% csrf_token %}
                                                         <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete">
-                                                            <i class="bi bi-trash"></i>
+                                                            Delete
                                                         </button>
                                                     </form>
                                                 </div>
@@ -83,10 +81,9 @@
                     </div>
                 {% else %}
                     <div class="hf-empty-state">
-                        <i class="bi bi-briefcase fs-1 text-primary mb-2 d-block"></i>
-                        <h5 class="fw-bold mb-1">You haven't posted any jobs yet</h5>
-                        <p class="text-muted mb-3">Publish your first job opening to start receiving applications.</p>
-                        <a href="{% url 'job_create' %}" class="btn btn-hf-primary">Post Your First Job</a>
+                        <h3 class="h6 fw-bold mb-1">No job postings yet</h3>
+                        <p class="small text-muted mb-3">Publish your first job opening to start receiving applications.</p>
+                        <a href="{% url 'job_create' %}" class="btn btn-hf-primary btn-sm">Post Your First Job</a>
                     </div>
                 {% endif %}
             </div>

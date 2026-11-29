@@ -11,7 +11,8 @@
 ### Candidate Features
 - **Account & Profile:** Register as a Candidate, log in securely, edit personal details, add comma-separated skills, upload a profile photo, and upload a validated PDF resume (`.pdf`, max 5 MB).
 - **Dashboard:** View profile completion progress, total applications, Under Review / Shortlisted / Interview counts, saved jobs, and skill-matched recommended jobs.
-- **Job Search & Discovery:** Search active openings by job title, keywords, company name, or location, and filter by category, employment type, experience level, and work mode (`On-site`, `Hybrid`, `Remote`) with pagination.
+- **Job Search & Discovery:** Search active openings by job title, keywords, company name, or location, and filter by category, employment type, experience level, work mode (`On-site`, `Hybrid`, `Remote`), and source (`HireFlow Recruiters` or `Live External Feed`) with pagination.
+- **Live Job Feed + Google Jobs SEO:** Import real live remote job openings from Remotive's public JSON API (`python manage.py sync_live_jobs`) and expose Google `JobPosting` JSON-LD structured data on every job detail page.
 - **Apply & Save Jobs:** Apply once per job using an uploaded PDF or saved profile resume, add a cover letter, and bookmark/remove saved jobs via POST requests.
 - **Application Tracking:** Track every submitted application with color-coded status badges (`Applied`, `Under Review`, `Shortlisted`, `Interview`, `Selected`, `Rejected`) and a visual step-by-step progress timeline.
 - **Interviews:** View upcoming and past interviews with date, time, mode (`Online` / `In-person`), meeting links, office locations, and recruiter notes.
@@ -114,9 +115,10 @@ DB_HOST=localhost
 DB_PORT=3306
 ```
 
-### 6. Apply Migrations & Create Admin User
+### 6. Apply Migrations, Sync Live Jobs & Create Admin User
 ```powershell
 python manage.py migrate
+python manage.py sync_live_jobs --limit 20
 python manage.py createsuperuser
 ```
 

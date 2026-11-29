@@ -141,14 +141,16 @@ class Job(models.Model):
         ('Remote', 'Remote'),
     ]
 
-    title = models.CharField(max_length=200)
-    company_name = models.CharField(max_length=150)
+    title = models.CharField(max_length=255)
+    company_name = models.CharField(max_length=200)
     recruiter = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
         related_name='posted_jobs',
+        null=True,
+        blank=True,
     )
-    location = models.CharField(max_length=120)
+    location = models.CharField(max_length=255)
     category = models.CharField(
         max_length=50,
         choices=CATEGORY_CHOICES,
@@ -171,6 +173,7 @@ class Job(models.Model):
     )
     salary_min = models.PositiveIntegerField(blank=True, null=True)
     salary_max = models.PositiveIntegerField(blank=True, null=True)
+    salary_text = models.CharField(max_length=120, blank=True)
     description = models.TextField()
     responsibilities = models.TextField()
     requirements = models.TextField()
@@ -180,6 +183,10 @@ class Job(models.Model):
     )
     deadline = models.DateField()
     is_active = models.BooleanField(default=True)
+    is_external = models.BooleanField(default=False)
+    source_name = models.CharField(max_length=50, blank=True)
+    external_id = models.CharField(max_length=100, blank=True, db_index=True)
+    external_url = models.URLField(max_length=500, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -209,6 +216,8 @@ class Job(models.Model):
             return f'From {self.salary_min:,}'
         if self.salary_max:
             return f'Up to {self.salary_max:,}'
+        if self.salary_text:
+            return self.salary_text
         return 'Not disclosed'
 
 

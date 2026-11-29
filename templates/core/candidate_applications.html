@@ -11,44 +11,70 @@
             </div>
 
             <div class="col-lg-9">
-                <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 pb-3 mb-4 border-bottom">
                     <div>
                         <h1 class="h4 fw-bold mb-1">Application Tracking</h1>
-                        <p class="text-muted small mb-0">Follow every application through each hiring stage.</p>
+                        <p class="small text-muted mb-0">Follow the hiring stage for each role you applied to.</p>
                     </div>
-                    <a href="{% url 'job_list' %}" class="btn btn-hf-primary btn-sm">Find More Jobs</a>
+                    <a href="{% url 'job_list' %}" class="btn btn-hf-primary btn-sm">Find Jobs</a>
                 </div>
 
                 {% if applications %}
+                    <div class="hf-pill-group mb-3" data-filter-group=".cand-app-card">
+                        <button type="button" class="hf-pill-btn active" data-status-filter="all">All</button>
+                        <button type="button" class="hf-pill-btn" data-status-filter="Applied">Applied</button>
+                        <button type="button" class="hf-pill-btn" data-status-filter="Under Review">Under Review</button>
+                        <button type="button" class="hf-pill-btn" data-status-filter="Shortlisted">Shortlisted</button>
+                        <button type="button" class="hf-pill-btn" data-status-filter="Interview">Interview</button>
+                        <button type="button" class="hf-pill-btn" data-status-filter="Selected">Selected</button>
+                        <button type="button" class="hf-pill-btn" data-status-filter="Rejected">Rejected</button>
+                    </div>
+
                     <div class="d-grid gap-3">
                         {% for app in applications %}
-                            <div class="hf-card p-4">
+                            <div class="hf-panel p-4 cand-app-card" data-row-status="{{ app.status }}">
                                 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
                                     <div>
-                                        <h5 class="fw-bold mb-1">
+                                        <h2 class="h6 fw-semibold mb-1">
                                             <a href="{% url 'job_detail' app.job.pk %}" class="text-decoration-none text-dark">
                                                 {{ app.job.title }}
                                             </a>
-                                        </h5>
+                                        </h2>
                                         <div class="small text-muted">
-                                            <strong>{{ app.job.company_name }}</strong> &middot; {{ app.job.location }} &middot;
-                                            Applied on {{ app.applied_at|date:"M d, Y" }}
+                                            <strong class="text-dark">{{ app.job.company_name }}</strong>
+                                            <span class="mx-1">&middot;</span>
+                                            {{ app.job.location }}
+                                            <span class="mx-1">&middot;</span>
+                                            Applied {{ app.applied_at|date:"M d, Y" }}
                                         </div>
                                     </div>
-                                    <div class="d-flex align-items-center gap-2">
+                                    <div class="d-flex flex-wrap align-items-center gap-2">
                                         {% include 'components/status_badge.html' with status=app.status %}
                                         {% if app.resume %}
                                             <a href="{{ app.resume.url }}" target="_blank" rel="noopener" class="btn btn-hf-outline btn-sm">
-                                                <i class="bi bi-file-earmark-pdf text-danger"></i> Resume
+                                                Resume PDF
                                             </a>
+                                        {% endif %}
+                                        {% if app.cover_letter %}
+                                            <button class="btn btn-hf-outline btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#coverLetter{{ app.pk }}" aria-expanded="false">
+                                                Cover Letter
+                                            </button>
                                         {% endif %}
                                     </div>
                                 </div>
 
+                                {% if app.cover_letter %}
+                                    <div class="collapse mb-3" id="coverLetter{{ app.pk }}">
+                                        <div class="hf-surface-subtle p-3 small text-secondary" style="white-space: pre-line;">
+                                            <strong class="d-block text-dark mb-1">Submitted Cover Letter</strong>
+                                            {{ app.cover_letter }}
+                                        </div>
+                                    </div>
+                                {% endif %}
+
                                 {% if app.status == 'Rejected' %}
-                                    <div class="alert alert-danger bg-opacity-10 border-0 small mb-0 rounded-3">
-                                        <i class="bi bi-x-circle me-1"></i>
-                                        This application was marked as <strong>Rejected</strong>. Keep applying — new opportunities are added regularly.
+                                    <div class="hf-surface-subtle p-3 small text-danger">
+                                        This application was marked as <strong>Rejected</strong>. Browse other active roles to keep applying.
                                     </div>
                                 {% else %}
                                     {% with current_step=app.get_timeline_step %}
@@ -66,10 +92,9 @@
                     </div>
                 {% else %}
                     <div class="hf-empty-state">
-                        <i class="bi bi-file-earmark-text fs-1 text-primary mb-2 d-block"></i>
-                        <h5 class="fw-bold mb-1">No Applications Yet</h5>
-                        <p class="text-muted mb-3">Explore active job openings and submit your first application.</p>
-                        <a href="{% url 'job_list' %}" class="btn btn-hf-primary">Browse Jobs</a>
+                        <h3 class="h6 fw-bold mb-1">No Applications Yet</h3>
+                        <p class="small text-muted mb-3">Once you apply for a job on HireFlow, its live status timeline will appear here.</p>
+                        <a href="{% url 'job_list' %}" class="btn btn-hf-primary btn-sm">Browse Jobs</a>
                     </div>
                 {% endif %}
             </div>

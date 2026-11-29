@@ -10,25 +10,28 @@
                 {% include 'components/recruiter_sidebar.html' %}
             </div>
 
-            <div class="col-lg-9">
-                <div class="mb-3">
-                    <a href="{% url 'job_applicants' application.job.pk %}" class="text-decoration-none small fw-semibold">
-                        <i class="bi bi-arrow-left me-1"></i> Back to Applicants for {{ application.job.title }}
+            <div class="col-lg-9 d-grid gap-4">
+                <div>
+                    <a href="{% url 'job_applicants' application.job.pk %}" class="small fw-medium text-decoration-none">
+                        &larr; Back to applicants for {{ application.job.title }}
                     </a>
                 </div>
 
-                <div class="hf-card p-4 p-md-5 mb-4">
+                <!-- Candidate Profile Summary -->
+                <div class="hf-panel p-4 p-md-5">
                     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-4">
                         <div class="d-flex align-items-center gap-3">
                             {% if candidate_profile.profile_image %}
-                                <img src="{{ candidate_profile.profile_image.url }}" alt="{{ application.candidate.get_full_name }}" class="rounded-circle object-fit-cover border" width="64" height="64">
+                                <img src="{{ candidate_profile.profile_image.url }}" alt="{{ application.candidate.get_full_name }}" class="rounded-circle object-fit-cover border" width="56" height="56">
                             {% else %}
-                                <span class="hf-icon-box" style="width: 64px; height: 64px;"><i class="bi bi-person fs-3"></i></span>
+                                <span class="hf-avatar-placeholder" style="width: 56px; height: 56px; font-size: 1.15rem;">
+                                    {{ application.candidate.first_name|default:application.candidate.username|slice:":1"|upper }}
+                                </span>
                             {% endif %}
                             <div>
                                 <h1 class="h4 fw-bold mb-1">{{ application.candidate.get_full_name|default:application.candidate.username }}</h1>
                                 <div class="small text-muted">
-                                    Applied for <strong>{{ application.job.title }}</strong> on {{ application.applied_at|date:"M d, Y" }}
+                                    Applied for <strong class="text-dark">{{ application.job.title }}</strong> on {{ application.applied_at|date:"M d, Y" }}
                                 </div>
                             </div>
                         </div>
@@ -36,59 +39,61 @@
                             {% include 'components/status_badge.html' with status=application.status %}
                             {% if application.resume %}
                                 <a href="{{ application.resume.url }}" target="_blank" rel="noopener" class="btn btn-hf-outline btn-sm">
-                                    <i class="bi bi-file-earmark-pdf text-danger me-1"></i> View Resume
+                                    View Resume PDF
                                 </a>
                             {% endif %}
                         </div>
                     </div>
 
-                    <div class="row g-3 p-3 rounded-3 bg-light mb-4 small">
-                        <div class="col-sm-4">
-                            <span class="text-muted d-block">Email</span>
-                            <strong>{{ application.candidate.email|default:"—" }}</strong>
-                        </div>
-                        <div class="col-sm-4">
-                            <span class="text-muted d-block">Phone</span>
-                            <strong>{{ candidate_profile.phone|default:"—" }}</strong>
-                        </div>
-                        <div class="col-sm-4">
-                            <span class="text-muted d-block">Location</span>
-                            <strong>{{ candidate_profile.location|default:"—" }}</strong>
+                    <div class="hf-surface-subtle p-3 mb-4">
+                        <div class="row g-3 small">
+                            <div class="col-sm-4">
+                                <span class="text-muted d-block">Email</span>
+                                <strong>{{ application.candidate.email|default:"—" }}</strong>
+                            </div>
+                            <div class="col-sm-4">
+                                <span class="text-muted d-block">Phone</span>
+                                <strong>{{ candidate_profile.phone|default:"—" }}</strong>
+                            </div>
+                            <div class="col-sm-4">
+                                <span class="text-muted d-block">Location</span>
+                                <strong>{{ candidate_profile.location|default:"—" }}</strong>
+                            </div>
                         </div>
                     </div>
 
                     <div class="mb-4">
-                        <h6 class="fw-bold mb-2">Candidate Bio</h6>
+                        <h2 class="h6 fw-bold mb-2">Candidate Summary</h2>
                         <p class="text-secondary mb-0">{{ candidate_profile.bio|default:"No bio provided." }}</p>
                     </div>
 
                     <div class="mb-4">
-                        <h6 class="fw-bold mb-2">Skills</h6>
+                        <h2 class="h6 fw-bold mb-2">Skills</h2>
                         {% if candidate_profile.get_skills_list %}
                             <div class="d-flex flex-wrap gap-2">
                                 {% for skill in candidate_profile.get_skills_list %}
-                                    <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-medium">{{ skill }}</span>
+                                    <span class="hf-tag">{{ skill }}</span>
                                 {% endfor %}
                             </div>
                         {% else %}
-                            <p class="text-muted small mb-0">No skills listed.</p>
+                            <p class="small text-muted mb-0">No skills listed.</p>
                         {% endif %}
                     </div>
 
                     <div>
-                        <h6 class="fw-bold mb-2">Cover Letter</h6>
+                        <h2 class="h6 fw-bold mb-2">Cover Letter</h2>
                         <p class="text-secondary mb-0" style="white-space: pre-line;">
                             {{ application.cover_letter|default:"No cover letter submitted." }}
                         </p>
                     </div>
                 </div>
 
-                <!-- Status Management Card -->
-                <div class="hf-card p-4 mb-4">
+                <!-- Status Management -->
+                <div class="hf-panel p-4">
                     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
-                        <h6 class="fw-bold mb-0">Update Application Status</h6>
+                        <h2 class="h6 fw-bold mb-0">Update Application Status</h2>
                         <a href="{% url 'schedule_interview' application.pk %}" class="btn btn-hf-primary btn-sm">
-                            <i class="bi bi-calendar-plus me-1"></i> Schedule Interview
+                            Schedule Interview
                         </a>
                     </div>
                     <form method="post" action="{% url 'update_application_status' application.pk %}" class="row g-3 align-items-end">
@@ -103,16 +108,16 @@
                     </form>
                 </div>
 
-                <!-- Scheduled Interviews for This Applicant -->
-                <div class="hf-card p-4">
-                    <h6 class="fw-bold mb-3">Interviews for This Application</h6>
+                <!-- Scheduled Interviews -->
+                <div class="hf-panel p-4">
+                    <h2 class="h6 fw-bold mb-3">Interviews for This Application</h2>
                     {% if interviews %}
-                        <div class="d-grid gap-3">
+                        <div class="d-grid gap-2">
                             {% for interview in interviews %}
-                                <div class="p-3 rounded-3 bg-light d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+                                <div class="hf-surface-subtle p-3 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
                                     <div>
                                         <div class="d-flex align-items-center gap-2 mb-1">
-                                            <strong class="small">{{ interview.scheduled_date|date:"M d, Y" }} &middot; {{ interview.scheduled_time|time:"g:i A" }}</strong>
+                                            <strong class="small hf-tabular">{{ interview.scheduled_date|date:"M d, Y" }} &middot; {{ interview.scheduled_time|time:"g:i A" }}</strong>
                                             {% include 'components/status_badge.html' with status=interview.status %}
                                         </div>
                                         <div class="small text-muted">
@@ -122,7 +127,7 @@
                                         </div>
                                     </div>
                                     <div class="d-flex gap-2">
-                                        <a href="{% url 'edit_interview' interview.pk %}" class="btn btn-outline-primary btn-sm">Edit</a>
+                                        <a href="{% url 'edit_interview' interview.pk %}" class="btn btn-hf-outline btn-sm">Edit</a>
                                         {% if interview.status == 'Scheduled' %}
                                             <form method="post" action="{% url 'cancel_interview' interview.pk %}" data-confirm="Cancel this interview?">
                                                 {% csrf_token %}
@@ -135,7 +140,7 @@
                             {% endfor %}
                         </div>
                     {% else %}
-                        <p class="text-muted small mb-0">No interviews scheduled yet for this applicant.</p>
+                        <p class="small text-muted mb-0">No interviews scheduled yet for this applicant. Use "Schedule Interview" above when ready.</p>
                     {% endif %}
                 </div>
             </div>

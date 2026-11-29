@@ -2,9 +2,11 @@
 Phase 1 tests for HireFlow authentication, registration, and role permissions.
 """
 
+import json
 import shutil
 import tempfile
 from datetime import timedelta
+from unittest.mock import MagicMock, patch
 
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -12,6 +14,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from core.live_jobs import sync_remotive_jobs
 from core.models import Application, Interview, Job, Profile, SavedJob
 
 
@@ -819,3 +822,83 @@ class Phase6QualityAndSecurityTests(TestCase):
 
         missing = self.client.get(reverse('job_detail', args=[999999]))
         self.assertEqual(missing.status_code, 404)
+
+
+class LiveJobsAndJsonLdTests(TestCase):
+    """Verify Remotive live job sync, external job behavior, and Google Jobs JSON-LD."""
+
+    def setUp(self):
+        self.candidate = User.objects.create_user(
+            username='live_cand',
+            email='livecand@example.com',
+            password='StrongPass!123',
+        )
+        self.candidate.profile.role = Profile.ROLE_CANDIDATE
+        self.candidate.profile.save()
+
+        self.recruiter = User.objects.create_user(
+            username='live_rec',
+            email='liverec@company.com',
+            password='StrongPass!123',
+        )
+        self.recruiter.profile.role = Profile.ROLE_RECRUITER
+        self.recruiter.profile.company_name = 'LiveTech'
+        self.recruiter.profile.save()
+
+    @patch('core.live_jobs.urllib.request.urlopen')
+    def test_sync_remotive_jobs_creates_and_updates_without_duplicates(self, mock_urlopen):
+        sample_payload = {
+            'jobs': [
+                {
+                    'id': 9001,
+                    'title': 'Python Django Engineer',
+                    'company_name': 'CloudScale',
+                    'category': 'Software Development',
+                    'job_type': 'full_time',
+                    'candidate_required_location': 'Worldwide',
+                    'salary': '$70,000 - $95,000',
+                    'url': 'https://remotive.com/remote-jobs/software-dev/python-9001',
+                    'tags': ['Python', 'Django', 'MySQL'],
+                    'description': '<p>Build scalable <strong>Django</strong> apps.</p>',
+                }
+            ]
+        }
+
+        mock_resp = MagicMock()
+        mock_resp.read.return_value = json.dumps(sample_payload).encode('utf-8')
+        mock_resp.__enter__.return_value = mock_resp
+        mock_urlopen.return_value = mock_resp
+
+        created, updated = sync_remotive_jobs(limit=10)
+        self.assertEqual((created, updated), (1, 0))
+
+        job = Job.objects.get(source_name='Remotive', external_id='9001')
+        self.assertTrue(job.is_external)
+        self.assertEqual(job.category, 'Software Development')
+        self.assertEqual(job.get_salary_display(), '$70,000 - $95,000')
+        self.assertIn('Build scalable Django apps.', job.description)
+
+        # Re-syncing updates existing row rather than creating a duplicate
+        created2, updated2 = sync_remotive_jobs(limit=10)
+        self.assertEqual((created2, updated2), (0, 1))
+        self.assertEqual(Job.objects.filter(source_name='Remotive', external_id='9001').count(), 1)
+
+        # Detail page renders Google Jobs JSON-LD and external apply button
+        detail_resp = self.client.get(reverse('job_detail', args=[job.pk]))
+        self.assertEqual(detail_resp.status_code, 200)
+        self.assertContains(detail_resp, 'application/ld+json')
+        self.assertContains(detail_resp, '"@type": "JobPosting"')
+        self.assertContains(detail_resp, 'Apply on Remotive')
+
+        # Candidates cannot submit internal ATS forms for external jobs
+        self.client.login(username='live_cand', password='StrongPass!123')
+        apply_resp = self.client.get(reverse('apply_for_job', args=[job.pk]))
+        self.assertRedirects(apply_resp, reverse('job_detail', args=[job.pk]))
+
+    def test_refresh_live_jobs_requires_recruiter_and_post(self):
+        self.client.login(username='live_cand', password='StrongPass!123')
+        self.assertEqual(self.client.post(reverse('refresh_live_jobs')).status_code, 403)
+        self.client.logout()
+
+        self.client.login(username='live_rec', password='StrongPass!123')
+        self.assertEqual(self.client.get(reverse('refresh_live_jobs')).status_code, 405)
