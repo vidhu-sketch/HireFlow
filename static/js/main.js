@@ -37,7 +37,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }, 5000);
     });
 
-    // 3. Sleek Bootstrap confirmation modal for destructive actions
+    // 3. Bootstrap confirmation modal for destructive actions
     const confirmModalEl = document.getElementById('hfConfirmModal');
     const confirmMessageEl = document.getElementById('hfConfirmModalMessage');
     const confirmSubmitBtn = document.getElementById('hfConfirmModalSubmit');
@@ -92,7 +92,7 @@ document.addEventListener('DOMContentLoaded', function () {
         interviewTypeSelect.addEventListener('change', updateInterviewModeFields);
     }
 
-    // 5. Submit loading feedback to avoid duplicate form posts
+    // 5. Submit loading feedback
     document.querySelectorAll('form[data-loading-text]').forEach(function (form) {
         form.addEventListener('submit', function () {
             const submitBtn = form.querySelector('button[type="submit"]');
@@ -104,23 +104,19 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // 6. Interactive Homepage Role Switcher (Candidate vs Recruiter)
-    const modeButtons = document.querySelectorAll('[data-role-mode]');
-    const modePanels = document.querySelectorAll('[data-role-panel]');
-    if (modeButtons.length && modePanels.length) {
-        modeButtons.forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                const target = btn.getAttribute('data-role-mode');
-                modeButtons.forEach(function (b) { b.classList.remove('active'); });
-                btn.classList.add('active');
-                modePanels.forEach(function (panel) {
-                    panel.classList.toggle('d-none', panel.getAttribute('data-role-panel') !== target);
-                });
-            });
+    // 6. Homepage Quick Search Chips ("Try a path")
+    document.querySelectorAll('[data-quick-query]').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+            const input = document.getElementById('homeSearchQuery');
+            const form = document.getElementById('homeSearchForm');
+            if (input && form) {
+                input.value = chip.getAttribute('data-quick-query') || '';
+                form.submit();
+            }
         });
-    }
+    });
 
-    // 7. Interactive Homepage Category Pills & Search Chips
+    // 7. Interactive Homepage Category Filter Pills
     const homeCategoryButtons = document.querySelectorAll('[data-home-category]');
     const homeJobItems = document.querySelectorAll('[data-job-category]');
     const homeEmptyFilterMsg = document.getElementById('homeCategoryEmpty');
@@ -145,43 +141,58 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    document.querySelectorAll('[data-quick-query]').forEach(function (chip) {
-        chip.addEventListener('click', function () {
-            const input = document.getElementById('homeSearchQuery');
-            const form = document.getElementById('homeSearchForm');
-            if (input && form) {
-                input.value = chip.getAttribute('data-quick-query') || '';
-                form.submit();
-            }
-        });
-    });
+    // 8. Interactive Split-Pane Role Preview on Explore Roles (/jobs/)
+    const previewPanel = document.getElementById('rolePreviewPanel');
+    const previewCards = document.querySelectorAll('[data-preview-card]');
+    if (previewPanel && previewCards.length) {
+        const pvBadge = document.getElementById('pvCompanyBadge');
+        const pvPosted = document.getElementById('pvPosted');
+        const pvTitle = document.getElementById('pvTitle');
+        const pvCompany = document.getElementById('pvCompany');
+        const pvLocation = document.getElementById('pvLocation');
+        const pvEmployment = document.getElementById('pvEmployment');
+        const pvSalary = document.getElementById('pvSalary');
+        const pvDescription = document.getElementById('pvDescription');
+        const pvSkills = document.getElementById('pvSkills');
+        const pvOpenLink = document.getElementById('pvOpenLink');
 
-    // 8. Interactive Job Quick-Preview Offcanvas Drawer
-    const quickViewTitle = document.getElementById('qvJobTitle');
-    const quickViewMeta = document.getElementById('qvJobMeta');
-    const quickViewTags = document.getElementById('qvJobTags');
-    const quickViewDesc = document.getElementById('qvJobDescription');
-    const quickViewLink = document.getElementById('qvJobDetailLink');
+        function populateRolePreview(card) {
+            previewCards.forEach(function (c) { c.classList.remove('is-selected'); });
+            card.classList.add('is-selected');
 
-    document.querySelectorAll('[data-quick-view]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            if (quickViewTitle) quickViewTitle.textContent = btn.dataset.title || '';
-            if (quickViewMeta) quickViewMeta.textContent = (btn.dataset.company || '') + ' · ' + (btn.dataset.location || '');
-            if (quickViewDesc) quickViewDesc.textContent = btn.dataset.description || '';
-            if (quickViewLink) quickViewLink.href = btn.dataset.url || '#';
-            if (quickViewTags) {
-                quickViewTags.innerHTML = '';
-                [btn.dataset.type, btn.dataset.remote, btn.dataset.salary, btn.dataset.deadline]
-                    .filter(Boolean)
-                    .forEach(function (label) {
-                        const span = document.createElement('span');
-                        span.className = 'hf-tag';
-                        span.textContent = label;
-                        quickViewTags.appendChild(span);
-                    });
+            if (pvBadge) pvBadge.textContent = (card.dataset.company || 'H').slice(0, 1).toUpperCase();
+            if (pvPosted) pvPosted.textContent = card.dataset.posted || '';
+            if (pvTitle) pvTitle.textContent = card.dataset.title || '';
+            if (pvCompany) pvCompany.textContent = card.dataset.company || '';
+            if (pvLocation) pvLocation.textContent = card.dataset.location || '';
+            if (pvEmployment) pvEmployment.textContent = (card.dataset.employment || '') + ' · ' + (card.dataset.remote || '');
+            if (pvSalary) pvSalary.textContent = card.dataset.salary || '';
+            if (pvDescription) pvDescription.textContent = card.dataset.description || '';
+            if (pvOpenLink) pvOpenLink.href = card.dataset.url || '#';
+
+            if (pvSkills) {
+                pvSkills.innerHTML = '';
+                const skills = (card.dataset.skills || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+                skills.slice(0, 8).forEach(function (skill) {
+                    const span = document.createElement('span');
+                    span.className = 'hf-tag';
+                    span.textContent = skill;
+                    pvSkills.appendChild(span);
+                });
             }
+        }
+
+        // Select the first job card on initial load
+        populateRolePreview(previewCards[0]);
+
+        previewCards.forEach(function (card) {
+            card.addEventListener('click', function (event) {
+                // Allow clicking bookmark buttons or direct links without hijacking
+                if (event.target.closest('button, a, form')) return;
+                populateRolePreview(card);
+            });
         });
-    });
+    }
 
     // 9. Interactive Job Board Client-Side Sort
     const sortSelect = document.getElementById('jobSortSelect');
@@ -203,7 +214,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // 10. Interactive Status Filter Tabs (Applications & Dashboards)
+    // 10. Interactive Status Filter Pills (Dashboards & Applications)
     document.querySelectorAll('[data-filter-group]').forEach(function (tabBar) {
         const targetSelector = tabBar.getAttribute('data-filter-group');
         const buttons = tabBar.querySelectorAll('[data-status-filter]');
@@ -224,7 +235,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // 11. Live Skill Chips Preview (Candidate Profile & Job Form)
+    // 11. Live Skill Chips Preview
     const skillInput = document.getElementById('id_skills') || document.getElementById('id_skills_required');
     const skillPreview = document.getElementById('liveSkillsPreview');
     if (skillInput && skillPreview) {
@@ -233,7 +244,7 @@ document.addEventListener('DOMContentLoaded', function () {
             skillPreview.innerHTML = '';
             parts.slice(0, 12).forEach(function (skill) {
                 const span = document.createElement('span');
-                span.className = 'hf-tag hf-tag-accent';
+                span.className = 'hf-tag hf-tag-mint';
                 span.textContent = skill;
                 skillPreview.appendChild(span);
             });
@@ -242,7 +253,7 @@ document.addEventListener('DOMContentLoaded', function () {
         skillInput.addEventListener('input', renderSkillChips);
     }
 
-    // 12. Live File Selection Feedback & Cover Letter Character Counter
+    // 12. File Selection Feedback & Cover Letter Counter
     document.querySelectorAll('input[type="file"]').forEach(function (fileInput) {
         fileInput.addEventListener('change', function () {
             let note = fileInput.parentElement.querySelector('.hf-file-feedback');

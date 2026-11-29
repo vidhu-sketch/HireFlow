@@ -1,101 +1,83 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}HireFlow — Find your opportunity. Build your future.{% endblock %}
 
 {% block content %}
-<!-- Hero with Interactive Search & Role Switcher -->
-<section class="hf-home-header">
+<!-- Mint Editorial Hero Container (Image 2 Style) -->
+<section class="pt-4 pb-3">
     <div class="container">
-        <div class="row align-items-center g-4">
-            <div class="col-lg-8">
-                <span class="hf-hero-badge mb-3">
-                    <i class="bi bi-lightning-charge-fill"></i>
-                    <span class="hf-tabular">{{ total_jobs_count }}</span> Active Openings &middot; Updated Live
-                </span>
-
-                <h1 class="hf-home-title mb-2">
-                    Find work that moves your career forward.
-                </h1>
-                <p class="text-light opacity-75 mb-4" style="max-width: 580px;">
-                    Discover opportunities, connect with companies, and take the next step in your career.
-                </p>
-
-                <form id="homeSearchForm" method="get" action="{% url 'job_list' %}" class="hf-search-bar mb-3">
-                    <div class="row g-2 align-items-center">
-                        <div class="col-md-5">
-                            <div class="input-group">
-                                <span class="input-group-text bg-transparent border-0 text-muted pe-1">
-                                    <i class="bi bi-search"></i>
-                                </span>
-                                <input id="homeSearchQuery" type="text" name="q" class="form-control" placeholder="Job title, skill, or company">
-                            </div>
-                        </div>
-                        <div class="col-md-4 border-md-start">
-                            <div class="input-group">
-                                <span class="input-group-text bg-transparent border-0 text-muted pe-1">
-                                    <i class="bi bi-geo-alt"></i>
-                                </span>
-                                <input type="text" name="location" class="form-control" placeholder="City or Remote">
-                            </div>
-                        </div>
-                        <div class="col-md-3 d-grid">
-                            <button type="submit" class="btn btn-hf-primary">
-                                Search Jobs
-                            </button>
-                        </div>
+        <div class="hf-mint-hero">
+            <div class="row align-items-center g-4 g-lg-5">
+                <div class="col-lg-7">
+                    <div class="hf-eyebrow mb-3" style="color: #155734;">
+                        <i class="bi bi-stars me-1"></i> A LITTLE MORE HUMAN, BY DESIGN
                     </div>
-                </form>
 
-                <!-- Quick Search Chips -->
-                <div class="d-flex flex-wrap align-items-center gap-2 small">
-                    <span class="text-light opacity-75">Popular:</span>
-                    <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-2 py-0" data-quick-query="Python">Python</button>
-                    <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-2 py-0" data-quick-query="Django">Django</button>
-                    <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-2 py-0" data-quick-query="Data">Data</button>
-                    <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-2 py-0" data-quick-query="Design">Design</button>
+                    <h1 class="hf-hero-title mb-2">
+                        Find work that moves your career forward.
+                    </h1>
+                    <div class="hf-hero-coral-line mb-3">
+                        Work should feel like a good fit.
+                    </div>
+
+                    <p class="mb-4" style="color: #2c4a3a; max-width: 520px;">
+                        Discover opportunities, connect with companies, and take the next step in your career.
+                    </p>
+
+                    <form id="homeSearchForm" method="get" action="{% url 'job_list' %}" class="hf-search-pill mb-3">
+                        <div class="row g-2 align-items-center">
+                            <div class="col-md-5">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-transparent border-0 text-muted pe-1">
+                                        <i class="bi bi-search"></i>
+                                    </span>
+                                    <input id="homeSearchQuery" type="text" name="q" class="form-control" placeholder="Role, company, or skill">
+                                </div>
+                            </div>
+                            <div class="col-md-4 border-md-start">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-transparent border-0 text-muted pe-1">
+                                        <i class="bi bi-geo-alt"></i>
+                                    </span>
+                                    <input type="text" name="location" class="form-control" placeholder="Location or remote">
+                                </div>
+                            </div>
+                            <div class="col-md-3 d-grid">
+                                <button type="submit" class="btn btn-hf-primary">
+                                    <i class="bi bi-search me-1"></i> Find roles
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- Try a path chips -->
+                    <div class="d-flex flex-wrap align-items-center gap-2 small">
+                        <span class="fw-medium" style="color: #2c4a3a;">Try a path</span>
+                        <button type="button" class="hf-pill-btn py-1 px-3" data-quick-query="Python">Python</button>
+                        <button type="button" class="hf-pill-btn py-1 px-3" data-quick-query="Django">Django</button>
+                        <button type="button" class="hf-pill-btn py-1 px-3" data-quick-query="Design">Design</button>
+                        <button type="button" class="hf-pill-btn py-1 px-3" data-quick-query="Remote">Remote</button>
+                    </div>
                 </div>
-            </div>
 
-            <!-- Interactive Role Switcher Card -->
-            <div class="col-lg-4">
-                <div class="hf-dark-panel p-4">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <div class="hf-mode-switch">
-                            <button type="button" class="hf-mode-btn active" data-role-mode="candidate">Job Seeker</button>
-                            <button type="button" class="hf-mode-btn" data-role-mode="recruiter">Recruiter</button>
-                        </div>
+                <div class="col-lg-5">
+                    <div class="hf-eyebrow mb-2" style="color: #155734;">01 / THE NEXT CHAPTER</div>
+                    <div class="hf-hero-photo-wrap mb-3">
+                        <img src="{% static 'images/hero-team.jpg' %}" alt="Colleagues collaborating in a bright studio">
+                        <span class="hf-yellow-badge hf-hero-float-badge">
+                            <i class="bi bi-stars"></i> Good people, better work
+                        </span>
                     </div>
-
-                    <div data-role-panel="candidate">
-                        <h3 class="h6 fw-bold mb-2">Build your profile once</h3>
-                        <p class="small text-light opacity-75 mb-3">
-                            Upload your PDF resume, save roles, apply in seconds, and track every interview stage live.
-                        </p>
-                        <div class="d-flex justify-content-between small py-2 border-top border-secondary border-opacity-25 mb-3">
-                            <span class="opacity-75">Registered candidates</span>
-                            <strong class="hf-tabular">{{ total_candidates_count }}</strong>
+                    <p class="fw-bold mb-1" style="font-size: 1.05rem; color: var(--hf-ink);">
+                        &ldquo;The right work doesn&rsquo;t just fit your r&eacute;sum&eacute;. It fits your life.&rdquo;
+                    </p>
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-2 small" style="color: #2c4a3a;">
+                        <span><strong style="color: var(--hf-coral);">&mdash;</strong> A better kind of match</span>
+                        <div class="d-flex gap-3 hf-tabular">
+                            <span><strong class="fs-6 text-dark">{{ total_jobs_count }}</strong> open roles</span>
+                            <span><strong class="fs-6 text-dark">{{ total_companies_count }}</strong> hiring teams</span>
                         </div>
-                        {% if user.is_authenticated %}
-                            <a href="{% url 'dashboard_redirect' %}" class="btn btn-hf-primary w-100 btn-sm">Open Dashboard</a>
-                        {% else %}
-                            <a href="{% url 'candidate_register' %}" class="btn btn-hf-primary w-100 btn-sm">Join as Candidate</a>
-                        {% endif %}
-                    </div>
-
-                    <div data-role-panel="recruiter" class="d-none">
-                        <h3 class="h6 fw-bold mb-2">Hire faster with HireFlow</h3>
-                        <p class="small text-light opacity-75 mb-3">
-                            Post openings, review resumes, shortlist candidates, and schedule interviews in one workspace.
-                        </p>
-                        <div class="d-flex justify-content-between small py-2 border-top border-secondary border-opacity-25 mb-3">
-                            <span class="opacity-75">Hiring teams</span>
-                            <strong class="hf-tabular">{{ total_companies_count }}</strong>
-                        </div>
-                        {% if user.is_authenticated and user.profile.is_recruiter %}
-                            <a href="{% url 'job_create' %}" class="btn btn-hf-primary w-100 btn-sm">Post a Job</a>
-                        {% else %}
-                            <a href="{% url 'recruiter_register' %}" class="btn btn-hf-primary w-100 btn-sm">Register as Recruiter</a>
-                        {% endif %}
                     </div>
                 </div>
             </div>
@@ -103,22 +85,22 @@
     </div>
 </section>
 
-<!-- Interactive Category Filter + Latest Jobs -->
+<!-- Latest Job Openings with Live Category Pills -->
 <section class="py-5">
     <div class="container">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-3">
             <div>
-                <h2 class="h4 fw-bold mb-1">Latest Job Openings</h2>
-                <p class="small text-muted mb-0">Filter recent openings live or open the full job board.</p>
+                <div class="hf-eyebrow mb-1">THE OPEN DOOR</div>
+                <h2 class="h4 fw-bold mb-1">Recent opportunities</h2>
+                <p class="small text-muted mb-0">Filter by discipline or browse the full role directory.</p>
             </div>
             <a href="{% url 'job_list' %}" class="btn btn-hf-outline btn-sm">
-                Explore All {{ total_jobs_count }} Jobs <i class="bi bi-arrow-right ms-1"></i>
+                Explore all {{ total_jobs_count }} roles &rarr;
             </a>
         </div>
 
-        <!-- Interactive Category Pills -->
         <div class="hf-pill-group mb-4">
-            <button type="button" class="hf-pill-btn active" data-home-category="all">All</button>
+            <button type="button" class="hf-pill-btn active" data-home-category="all">All disciplines</button>
             {% for cat in categories %}
                 <button type="button" class="hf-pill-btn" data-home-category="{{ cat.name }}">
                     {{ cat.name }}
@@ -135,80 +117,56 @@
                 {% endfor %}
             </div>
             <div id="homeCategoryEmpty" class="hf-empty-state mt-3 d-none">
-                <p class="small text-muted mb-2">No jobs in this category among the latest 6 openings.</p>
-                <a href="{% url 'job_list' %}" class="btn btn-hf-primary btn-sm">Search Full Job Board</a>
+                <p class="small text-muted mb-2">No roles in this category among the latest openings.</p>
+                <a href="{% url 'job_list' %}" class="btn btn-hf-primary btn-sm">Browse all roles</a>
             </div>
         {% else %}
             <div class="hf-empty-state">
                 <p class="fw-semibold mb-1">No job openings posted yet</p>
                 <p class="small text-muted mb-3">Recruiters can post openings or sync live external roles.</p>
-                <a href="{% url 'job_list' %}" class="btn btn-hf-primary btn-sm">Open Job Board</a>
+                <a href="{% url 'job_list' %}" class="btn btn-hf-primary btn-sm">Explore roles</a>
             </div>
         {% endif %}
     </div>
 </section>
 
-<!-- Featured & Category Links -->
-<section id="categories" class="pb-5">
-    <div class="container">
-        <div class="hf-panel p-4">
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
-                <div>
-                    <h2 class="h6 fw-bold mb-1">Explore by Category</h2>
-                    <p class="small text-muted mb-0">Open filtered search results across HireFlow and live feeds.</p>
-                </div>
-            </div>
-            <div class="row g-2">
-                {% for cat in categories %}
-                    <div class="col-6 col-md-3">
-                        <a href="{% url 'job_list' %}?category={{ cat.name|urlencode }}" class="btn btn-hf-outline btn-sm w-100 text-start d-flex justify-content-between align-items-center">
-                            <span><i class="bi {{ cat.icon }} me-2 text-success"></i>{{ cat.name }}</span>
-                            <i class="bi bi-chevron-right small"></i>
-                        </a>
-                    </div>
-                {% endfor %}
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Candidate & Recruiter CTA -->
-<section id="for-recruiters" class="pb-4">
+<!-- Candidate & Hiring Team Split -->
+<section id="for-recruiters" class="pb-5">
     <div class="container">
         <div class="row g-4">
             <div class="col-lg-6">
                 <div class="hf-panel p-4 h-100 d-flex flex-column justify-content-between">
                     <div>
-                        <span class="hf-tag hf-tag-accent mb-2">For Candidates</span>
-                        <h3 class="h5 fw-bold mb-2">Stay organized from application to offer</h3>
+                        <span class="hf-tag hf-tag-mint mb-2">For candidates</span>
+                        <h3 class="h5 fw-bold mb-2">Your next step, kept clear</h3>
                         <p class="small text-muted mb-3">
-                            Upload your resume once, bookmark roles you want to revisit, and follow real-time hiring updates and interviews.
+                            Build a profile with your skills and PDF resume, save thoughtful openings, and follow every application stage and interview.
                         </p>
                     </div>
                     <div>
                         {% if user.is_authenticated and user.profile.is_candidate %}
-                            <a href="{% url 'candidate_dashboard' %}" class="btn btn-hf-outline btn-sm">Go to Dashboard</a>
+                            <a href="{% url 'candidate_dashboard' %}" class="btn btn-hf-outline btn-sm">Open my journey</a>
                         {% else %}
-                            <a href="{% url 'candidate_register' %}" class="btn btn-hf-outline btn-sm">Create Candidate Account</a>
+                            <a href="{% url 'candidate_register' %}" class="btn btn-hf-outline btn-sm">Create candidate account</a>
                         {% endif %}
                     </div>
                 </div>
             </div>
 
             <div class="col-lg-6">
-                <div class="hf-panel p-4 h-100 d-flex flex-column justify-content-between" style="border-left: 4px solid var(--hf-primary);">
+                <div class="hf-peach-panel p-4 h-100 d-flex flex-column justify-content-between">
                     <div>
-                        <span class="hf-tag hf-tag-amber mb-2">For Recruiters</span>
-                        <h3 class="h5 fw-bold mb-2">Manage jobs, applicants, and interviews</h3>
+                        <span class="hf-tag mb-2" style="background: #ffffff;">For hiring teams</span>
+                        <h3 class="h5 fw-bold mb-2">Good work, together</h3>
                         <p class="small text-muted mb-3">
-                            Publish openings, filter applicants by stage, update statuses, and send online or in-person interview details.
+                            Publish open roles, review candidate resumes, update statuses from Shortlisted to Selected, and schedule interviews cleanly.
                         </p>
                     </div>
                     <div>
                         {% if user.is_authenticated and user.profile.is_recruiter %}
-                            <a href="{% url 'job_create' %}" class="btn btn-hf-primary btn-sm">Post a New Job</a>
+                            <a href="{% url 'job_create' %}" class="btn btn-hf-primary btn-sm">+ Post a role</a>
                         {% else %}
-                            <a href="{% url 'recruiter_register' %}" class="btn btn-hf-primary btn-sm">Create Recruiter Account</a>
+                            <a href="{% url 'recruiter_register' %}" class="btn btn-hf-primary btn-sm">Register hiring team</a>
                         {% endif %}
                     </div>
                 </div>

@@ -24,7 +24,7 @@
                             {% if candidate_profile.profile_image %}
                                 <img src="{{ candidate_profile.profile_image.url }}" alt="{{ application.candidate.get_full_name }}" class="rounded-circle object-fit-cover border" width="56" height="56">
                             {% else %}
-                                <span class="hf-avatar-placeholder" style="width: 56px; height: 56px; font-size: 1.15rem;">
+                                <span class="hf-avatar-circle hf-square-mint" style="width: 56px; height: 56px; font-size: 1.15rem;">
                                     {{ application.candidate.first_name|default:application.candidate.username|slice:":1"|upper }}
                                 </span>
                             {% endif %}
@@ -45,7 +45,7 @@
                         </div>
                     </div>
 
-                    <div class="hf-surface-subtle p-3 mb-4">
+                    <div class="hf-sand-panel p-3 mb-4">
                         <div class="row g-3 small">
                             <div class="col-sm-4">
                                 <span class="text-muted d-block">Email</span>
@@ -114,7 +114,7 @@
                     {% if interviews %}
                         <div class="d-grid gap-2">
                             {% for interview in interviews %}
-                                <div class="hf-surface-subtle p-3 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+                                <div class="hf-sand-panel p-3 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
                                     <div>
                                         <div class="d-flex align-items-center gap-2 mb-1">
                                             <strong class="small hf-tabular">{{ interview.scheduled_date|date:"M d, Y" }} &middot; {{ interview.scheduled_time|time:"g:i A" }}</strong>

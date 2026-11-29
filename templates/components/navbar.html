@@ -1,8 +1,8 @@
 <nav class="navbar navbar-expand-lg hf-navbar sticky-top">
     <div class="container">
         <a class="navbar-brand hf-brand" href="{% url 'home' %}">
-            <span class="hf-brand-mark">H</span>
-            <span>HireFlow</span>
+            <span class="hf-brand-mark">h</span>
+            <span>hireflow</span>
         </a>
 
         <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#hireflowNavbar" aria-controls="hireflowNavbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -10,43 +10,33 @@
         </button>
 
         <div class="collapse navbar-collapse" id="hireflowNavbar">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-1">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
                 <li class="nav-item">
                     <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">
-                        Home
+                        Discover
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link {% if request.resolver_match.url_name == 'job_list' or request.resolver_match.url_name == 'job_detail' %}active{% endif %}" href="{% url 'job_list' %}">
-                        Find Jobs
+                        Explore roles
                     </a>
                 </li>
                 {% if user.is_authenticated and user.profile.is_candidate %}
                     <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.url_name == 'candidate_applications' %}active{% endif %}" href="{% url 'candidate_applications' %}">
-                            Applications
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.url_name == 'saved_jobs_list' %}active{% endif %}" href="{% url 'saved_jobs_list' %}">
-                            Saved
+                        <a class="nav-link {% if request.resolver_match.url_name == 'candidate_dashboard' or request.resolver_match.url_name == 'candidate_applications' or request.resolver_match.url_name == 'saved_jobs_list' or request.resolver_match.url_name == 'candidate_interviews' or request.resolver_match.url_name == 'candidate_profile' %}active{% endif %}" href="{% url 'candidate_dashboard' %}">
+                            My journey
                         </a>
                     </li>
                 {% elif user.is_authenticated and user.profile.is_recruiter %}
                     <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.url_name == 'recruiter_jobs' or request.resolver_match.url_name == 'job_create' %}active{% endif %}" href="{% url 'recruiter_jobs' %}">
-                            Manage Jobs
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.url_name == 'recruiter_applicants' or request.resolver_match.url_name == 'job_applicants' %}active{% endif %}" href="{% url 'recruiter_applicants' %}">
-                            Applicants
+                        <a class="nav-link {% if request.resolver_match.url_name == 'recruiter_dashboard' or request.resolver_match.url_name == 'recruiter_jobs' or request.resolver_match.url_name == 'job_create' or request.resolver_match.url_name == 'recruiter_applicants' or request.resolver_match.url_name == 'job_applicants' or request.resolver_match.url_name == 'applicant_detail' or request.resolver_match.url_name == 'recruiter_interviews' or request.resolver_match.url_name == 'recruiter_profile' %}active{% endif %}" href="{% url 'recruiter_dashboard' %}">
+                            Hiring team
                         </a>
                     </li>
                 {% else %}
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'home' %}#for-recruiters">
-                            For Recruiters
+                            Hiring team
                         </a>
                     </li>
                 {% endif %}
@@ -54,12 +44,11 @@
 
             <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-2">
                 {% if user.is_authenticated %}
-                    <span class="hf-role-badge align-self-start align-self-lg-center">
-                        {{ user.profile.role|default:"Member" }}
-                    </span>
-
-                    <a href="{% url 'dashboard_redirect' %}" class="btn btn-hf-outline btn-sm">
-                        Dashboard
+                    <a href="{% url 'dashboard_redirect' %}" class="hf-user-pill me-lg-2">
+                        <span class="hf-user-initials">
+                            {{ user.first_name|default:user.username|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}
+                        </span>
+                        <span>{{ user.get_full_name|default:user.username }}</span>
                     </a>
 
                     <form method="post" action="{% url 'logout' %}" class="d-inline">

@@ -1,39 +1,43 @@
-<aside class="hf-sidebar">
-    <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom gap-2">
-        <div class="d-flex align-items-center gap-2 overflow-hidden">
-            {% if user.profile.profile_image %}
-                <img src="{{ user.profile.profile_image.url }}" alt="{{ user.get_full_name|default:user.username }}" class="rounded-circle object-fit-cover border flex-shrink-0" width="42" height="42">
-            {% else %}
-                <span class="hf-avatar-placeholder">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
-            {% endif %}
-            <div class="overflow-hidden">
-                <div class="fw-semibold small text-truncate">{{ user.get_full_name|default:user.username }}</div>
-                <div class="small text-muted text-truncate" style="font-size: 0.78rem;">{{ user.email }}</div>
-            </div>
-        </div>
-        <button class="btn btn-hf-outline btn-sm d-lg-none flex-shrink-0" type="button" data-bs-toggle="collapse" data-bs-target="#candidateSidebarNav" aria-expanded="false" aria-controls="candidateSidebarNav" aria-label="Toggle workspace menu">
-            <i class="bi bi-list"></i>
+<div class="d-lg-block">
+    <div class="d-flex justify-content-between align-items-center mb-2 d-lg-none">
+        <span class="hf-sidebar-label mb-0 px-0">Candidate Workspace</span>
+        <button class="btn btn-hf-outline btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#candidateSidebarNav" aria-expanded="false" aria-controls="candidateSidebarNav">
+            Menu
         </button>
     </div>
 
-    <nav id="candidateSidebarNav" class="nav flex-column collapse d-lg-flex">
-        <a class="nav-link {% if request.resolver_match.url_name == 'candidate_dashboard' %}active{% endif %}" href="{% url 'candidate_dashboard' %}">
-            <i class="bi bi-grid"></i> Overview
-        </a>
-        <a class="nav-link {% if request.resolver_match.url_name == 'job_list' %}active{% endif %}" href="{% url 'job_list' %}">
-            <i class="bi bi-search"></i> Find Jobs
-        </a>
-        <a class="nav-link {% if request.resolver_match.url_name == 'candidate_applications' %}active{% endif %}" href="{% url 'candidate_applications' %}">
-            <i class="bi bi-file-earmark-text"></i> Applications
-        </a>
-        <a class="nav-link {% if request.resolver_match.url_name == 'candidate_interviews' %}active{% endif %}" href="{% url 'candidate_interviews' %}">
-            <i class="bi bi-calendar-event"></i> Interviews
-        </a>
-        <a class="nav-link {% if request.resolver_match.url_name == 'saved_jobs_list' %}active{% endif %}" href="{% url 'saved_jobs_list' %}">
-            <i class="bi bi-bookmark"></i> Saved Jobs
-        </a>
-        <a class="nav-link {% if request.resolver_match.url_name == 'candidate_profile' %}active{% endif %}" href="{% url 'candidate_profile' %}">
-            <i class="bi bi-person"></i> Profile &amp; Resume
-        </a>
-    </nav>
-</aside>
+    <div id="candidateSidebarNav" class="collapse d-lg-block">
+        <div class="hf-sidebar-label d-none d-lg-block">Candidate Workspace</div>
+        <nav class="nav flex-column hf-sidebar-nav">
+            <a class="nav-link {% if request.resolver_match.url_name == 'candidate_dashboard' %}active{% endif %}" href="{% url 'candidate_dashboard' %}">
+                <span><i class="bi bi-grid me-2"></i>Overview</span>
+            </a>
+            <a class="nav-link {% if request.resolver_match.url_name == 'job_list' %}active{% endif %}" href="{% url 'job_list' %}">
+                <span><i class="bi bi-search me-2"></i>Explore roles</span>
+            </a>
+            <a class="nav-link {% if request.resolver_match.url_name == 'candidate_applications' %}active{% endif %}" href="{% url 'candidate_applications' %}">
+                <span><i class="bi bi-file-earmark-text me-2"></i>Applications</span>
+            </a>
+            <a class="nav-link {% if request.resolver_match.url_name == 'candidate_interviews' %}active{% endif %}" href="{% url 'candidate_interviews' %}">
+                <span><i class="bi bi-calendar-event me-2"></i>Interviews</span>
+            </a>
+            <a class="nav-link {% if request.resolver_match.url_name == 'saved_jobs_list' %}active{% endif %}" href="{% url 'saved_jobs_list' %}">
+                <span><i class="bi bi-bookmark me-2"></i>Saved roles</span>
+            </a>
+            <a class="nav-link {% if request.resolver_match.url_name == 'candidate_profile' %}active{% endif %}" href="{% url 'candidate_profile' %}">
+                <span><i class="bi bi-person me-2"></i>Profile &amp; resume</span>
+            </a>
+        </nav>
+
+        <div class="hf-principle-card d-none d-lg-block">
+            <span class="hf-principle-icon"><i class="bi bi-stars"></i></span>
+            <div class="fw-bold small mb-1">Clarity at every step.</div>
+            <p class="small text-muted mb-2">
+                Keep your resume up to date and track every stage from Applied to Selected.
+            </p>
+            <a href="{% url 'candidate_profile' %}" class="small fw-semibold text-decoration-none">
+                Update profile &rarr;
+            </a>
+        </div>
+    </div>
+</div>

@@ -19,7 +19,7 @@
                         <span class="hf-tag">{{ job.category }}</span>
                         <span class="hf-tag">{{ job.remote_type }}</span>
                         {% if job.is_external %}
-                            <span class="hf-tag hf-tag-accent">Live &middot; {{ job.source_name }}</span>
+                            <span class="hf-tag hf-tag-mint">Live &middot; {{ job.source_name }}</span>
                         {% endif %}
                         {% if not job.is_active %}
                             <span class="hf-badge hf-badge-applied">Inactive</span>
@@ -37,7 +37,7 @@
                         <span>{{ job.location }}</span>
                     </p>
 
-                    <div class="hf-surface-subtle p-3 mb-4">
+                    <div class="hf-sand-panel p-3 mb-4">
                         <div class="row g-3 small">
                             <div class="col-6 col-md-3">
                                 <span class="text-muted d-block">Employment</span>
@@ -86,7 +86,7 @@
 
             <!-- Action Panel -->
             <div class="col-lg-4">
-                <div class="hf-panel p-4">
+                <div class="hf-preview-card">
                     <h2 class="h6 fw-bold mb-3">Application Details</h2>
                     <ul class="list-unstyled small d-grid gap-2 mb-4 pb-3 border-bottom">
                         <li class="d-flex justify-content-between">
@@ -141,13 +141,13 @@
                             {% endif %}
                         </div>
                     {% elif is_recruiter %}
-                        <div class="hf-surface-subtle p-3 small text-muted">
+                        <div class="hf-sand-panel p-3 small text-muted">
                             Recruiter accounts cannot apply to job listings.
                         </div>
                     {% elif is_candidate %}
                         <div class="d-grid gap-2">
                             {% if existing_application %}
-                                <div class="hf-surface-subtle p-3 small mb-1">
+                                <div class="hf-sand-panel p-3 small mb-1">
                                     <div class="fw-semibold mb-1">Application submitted</div>
                                     <div class="text-muted mb-2">Applied on {{ existing_application.applied_at|date:"M d, Y" }}.</div>
                                     <div>Status: {% include 'components/status_badge.html' with status=existing_application.status %}</div>
@@ -156,11 +156,11 @@
                                     Track Application
                                 </a>
                             {% elif job.is_expired %}
-                                <div class="hf-surface-subtle p-3 small text-danger">
+                                <div class="hf-sand-panel p-3 small text-danger">
                                     Applications closed on {{ job.deadline|date:"M d, Y" }}.
                                 </div>
                             {% elif not job.is_active %}
-                                <div class="hf-surface-subtle p-3 small text-muted">
+                                <div class="hf-sand-panel p-3 small text-muted">
                                     This job is currently inactive.
                                 </div>
                             {% else %}
@@ -184,11 +184,11 @@
                             </form>
                         </div>
                     {% elif job.is_expired %}
-                        <div class="hf-surface-subtle p-3 small text-danger">
+                        <div class="hf-sand-panel p-3 small text-danger">
                             Applications closed on {{ job.deadline|date:"M d, Y" }}.
                         </div>
                     {% elif not job.is_active %}
-                        <div class="hf-surface-subtle p-3 small text-muted">
+                        <div class="hf-sand-panel p-3 small text-muted">
                             This job is currently inactive.
                         </div>
                     {% else %}

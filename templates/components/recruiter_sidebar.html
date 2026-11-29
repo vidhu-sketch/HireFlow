@@ -1,39 +1,43 @@
-<aside class="hf-sidebar">
-    <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom gap-2">
-        <div class="d-flex align-items-center gap-2 overflow-hidden">
-            {% if user.profile.profile_image %}
-                <img src="{{ user.profile.profile_image.url }}" alt="{{ user.profile.company_name|default:user.username }}" class="rounded-circle object-fit-cover border flex-shrink-0" width="42" height="42">
-            {% else %}
-                <span class="hf-avatar-placeholder">{{ user.profile.company_name|default:user.username|slice:":1"|upper }}</span>
-            {% endif %}
-            <div class="overflow-hidden">
-                <div class="fw-semibold small text-truncate">{{ user.profile.company_name|default:user.username }}</div>
-                <div class="small text-muted text-truncate" style="font-size: 0.78rem;">{{ user.get_full_name|default:user.username }}</div>
-            </div>
-        </div>
-        <button class="btn btn-hf-outline btn-sm d-lg-none flex-shrink-0" type="button" data-bs-toggle="collapse" data-bs-target="#recruiterSidebarNav" aria-expanded="false" aria-controls="recruiterSidebarNav" aria-label="Toggle workspace menu">
-            <i class="bi bi-list"></i>
+<div class="d-lg-block">
+    <div class="d-flex justify-content-between align-items-center mb-2 d-lg-none">
+        <span class="hf-sidebar-label mb-0 px-0">Hiring Workspace</span>
+        <button class="btn btn-hf-outline btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#recruiterSidebarNav" aria-expanded="false" aria-controls="recruiterSidebarNav">
+            Menu
         </button>
     </div>
 
-    <nav id="recruiterSidebarNav" class="nav flex-column collapse d-lg-flex">
-        <a class="nav-link {% if request.resolver_match.url_name == 'recruiter_dashboard' %}active{% endif %}" href="{% url 'recruiter_dashboard' %}">
-            <i class="bi bi-grid"></i> Overview
-        </a>
-        <a class="nav-link {% if request.resolver_match.url_name == 'recruiter_jobs' %}active{% endif %}" href="{% url 'recruiter_jobs' %}">
-            <i class="bi bi-briefcase"></i> Manage Jobs
-        </a>
-        <a class="nav-link {% if request.resolver_match.url_name == 'job_create' %}active{% endif %}" href="{% url 'job_create' %}">
-            <i class="bi bi-plus-square"></i> Post New Job
-        </a>
-        <a class="nav-link {% if request.resolver_match.url_name == 'recruiter_applicants' or request.resolver_match.url_name == 'job_applicants' or request.resolver_match.url_name == 'applicant_detail' %}active{% endif %}" href="{% url 'recruiter_applicants' %}">
-            <i class="bi bi-people"></i> Applicants
-        </a>
-        <a class="nav-link {% if request.resolver_match.url_name == 'recruiter_interviews' or request.resolver_match.url_name == 'schedule_interview' or request.resolver_match.url_name == 'edit_interview' %}active{% endif %}" href="{% url 'recruiter_interviews' %}">
-            <i class="bi bi-calendar-event"></i> Interviews
-        </a>
-        <a class="nav-link {% if request.resolver_match.url_name == 'recruiter_profile' %}active{% endif %}" href="{% url 'recruiter_profile' %}">
-            <i class="bi bi-building"></i> Company Profile
-        </a>
-    </nav>
-</aside>
+    <div id="recruiterSidebarNav" class="collapse d-lg-block">
+        <div class="hf-sidebar-label d-none d-lg-block">Hiring Workspace</div>
+        <nav class="nav flex-column hf-sidebar-nav">
+            <a class="nav-link {% if request.resolver_match.url_name == 'recruiter_dashboard' %}active{% endif %}" href="{% url 'recruiter_dashboard' %}">
+                <span><i class="bi bi-grid me-2"></i>Overview</span>
+            </a>
+            <a class="nav-link {% if request.resolver_match.url_name == 'recruiter_jobs' or request.resolver_match.url_name == 'job_create' or request.resolver_match.url_name == 'job_edit' %}active{% endif %}" href="{% url 'recruiter_jobs' %}">
+                <span><i class="bi bi-briefcase me-2"></i>Open roles</span>
+                {% if total_jobs_count is not None %}<span class="small text-muted hf-tabular">{{ total_jobs_count }}</span>{% endif %}
+            </a>
+            <a class="nav-link {% if request.resolver_match.url_name == 'recruiter_applicants' or request.resolver_match.url_name == 'job_applicants' or request.resolver_match.url_name == 'applicant_detail' %}active{% endif %}" href="{% url 'recruiter_applicants' %}">
+                <span><i class="bi bi-people me-2"></i>Candidates</span>
+                {% if total_applicants_count is not None %}<span class="small text-muted hf-tabular">{{ total_applicants_count }}</span>{% endif %}
+            </a>
+            <a class="nav-link {% if request.resolver_match.url_name == 'recruiter_interviews' or request.resolver_match.url_name == 'schedule_interview' or request.resolver_match.url_name == 'edit_interview' %}active{% endif %}" href="{% url 'recruiter_interviews' %}">
+                <span><i class="bi bi-calendar-event me-2"></i>Interviews</span>
+                {% if interviews_count is not None %}<span class="small text-muted hf-tabular">{{ interviews_count }}</span>{% endif %}
+            </a>
+            <a class="nav-link {% if request.resolver_match.url_name == 'recruiter_profile' %}active{% endif %}" href="{% url 'recruiter_profile' %}">
+                <span><i class="bi bi-building me-2"></i>Company profile</span>
+            </a>
+        </nav>
+
+        <div class="hf-principle-card d-none d-lg-block">
+            <span class="hf-principle-icon"><i class="bi bi-calendar-check"></i></span>
+            <div class="fw-bold small mb-1">People first, always.</div>
+            <p class="small text-muted mb-2">
+                Make the next step clear for everyone in the process.
+            </p>
+            <a href="{% url 'recruiter_applicants' %}" class="small fw-semibold text-decoration-none">
+                Review candidates &rarr;
+            </a>
+        </div>
+    </div>
+</div>

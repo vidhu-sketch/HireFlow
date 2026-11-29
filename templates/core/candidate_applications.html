@@ -65,7 +65,7 @@
 
                                 {% if app.cover_letter %}
                                     <div class="collapse mb-3" id="coverLetter{{ app.pk }}">
-                                        <div class="hf-surface-subtle p-3 small text-secondary" style="white-space: pre-line;">
+                                        <div class="hf-sand-panel p-3 small text-secondary" style="white-space: pre-line;">
                                             <strong class="d-block text-dark mb-1">Submitted Cover Letter</strong>
                                             {{ app.cover_letter }}
                                         </div>
@@ -73,7 +73,7 @@
                                 {% endif %}
 
                                 {% if app.status == 'Rejected' %}
-                                    <div class="hf-surface-subtle p-3 small text-danger">
+                                    <div class="hf-sand-panel p-3 small text-danger">
                                         This application was marked as <strong>Rejected</strong>. Browse other active roles to keep applying.
                                     </div>
                                 {% else %}

@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Candidate Dashboard — HireFlow{% endblock %}
+{% block title %}My Journey — HireFlow{% endblock %}
 
 {% block content %}
 <section class="py-4">
@@ -11,54 +11,64 @@
             </div>
 
             <div class="col-lg-9 d-grid gap-4">
-                <!-- Header & Profile Readiness -->
-                <div class="hf-panel p-4">
-                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
+                <!-- Editorial Workspace Header -->
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-3">
+                    <div>
+                        <div class="hf-eyebrow hf-eyebrow-coral mb-1">CANDIDATE WORKSPACE</div>
+                        <h1 class="h2 fw-bold mb-1">Your next chapter.</h1>
+                        <p class="small text-muted mb-0">
+                            Applications, saved roles, and upcoming interviews for {{ user.get_full_name|default:user.username }}.
+                        </p>
+                    </div>
+                    <a href="{% url 'job_list' %}" class="btn btn-hf-primary flex-shrink-0">
+                        <i class="bi bi-search me-1"></i> Explore roles
+                    </a>
+                </div>
+
+                <!-- 4-Card KPI Row with Top Coral Accent -->
+                <div class="hf-kpi-grid">
+                    <div class="hf-kpi-card">
+                        <span class="hf-kpi-icon"><i class="bi bi-send"></i></span>
                         <div>
-                            <h1 class="h4 fw-bold mb-1">Candidate Workspace</h1>
-                            <p class="small text-muted mb-0">
-                                Signed in as {{ user.get_full_name|default:user.username }} &middot; Profile {{ profile_completion }}% complete
-                            </p>
-                        </div>
-                        <div class="d-flex flex-wrap gap-2">
-                            <a href="{% url 'candidate_profile' %}" class="btn btn-hf-outline btn-sm">Edit Profile</a>
-                            <a href="{% url 'job_list' %}" class="btn btn-hf-primary btn-sm">Find Jobs</a>
+                            <div class="small text-muted fw-medium">Applications</div>
+                            <div class="hf-kpi-value my-1">{{ total_applications|stringformat:"02d" }}</div>
+                            <div class="small text-muted" style="font-size: 0.78rem;">{{ under_review_count }} under review</div>
                         </div>
                     </div>
-                    <div class="progress" style="height: 6px; background-color: var(--hf-surface-subtle);">
-                        <div class="progress-bar" role="progressbar" style="width: {{ profile_completion }}%; background-color: var(--hf-primary);" aria-valuenow="{{ profile_completion }}" aria-valuemin="0" aria-valuemax="100"></div>
+
+                    <div class="hf-kpi-card">
+                        <span class="hf-kpi-icon"><i class="bi bi-star"></i></span>
+                        <div>
+                            <div class="small text-muted fw-medium">Shortlisted</div>
+                            <div class="hf-kpi-value my-1">{{ shortlisted_count|stringformat:"02d" }}</div>
+                            <div class="small text-muted" style="font-size: 0.78rem;">moving forward</div>
+                        </div>
+                    </div>
+
+                    <div class="hf-kpi-card">
+                        <span class="hf-kpi-icon"><i class="bi bi-calendar-event"></i></span>
+                        <div>
+                            <div class="small text-muted fw-medium">Interviews</div>
+                            <div class="hf-kpi-value my-1">{{ interview_count|stringformat:"02d" }}</div>
+                            <div class="small text-muted" style="font-size: 0.78rem;">upcoming</div>
+                        </div>
+                    </div>
+
+                    <div class="hf-kpi-card">
+                        <span class="hf-kpi-icon"><i class="bi bi-bookmark"></i></span>
+                        <div>
+                            <div class="small text-muted fw-medium">Saved roles</div>
+                            <div class="hf-kpi-value my-1">{{ saved_jobs_count|stringformat:"02d" }}</div>
+                            <div class="small text-muted" style="font-size: 0.78rem;">bookmarked</div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Compact Summary Strip -->
-                <div class="hf-stat-strip">
-                    <div class="hf-stat-cell">
-                        <span class="hf-stat-label">Applications</span>
-                        <div class="hf-stat-value">{{ total_applications }}</div>
-                    </div>
-                    <div class="hf-stat-cell">
-                        <span class="hf-stat-label">Under Review</span>
-                        <div class="hf-stat-value">{{ under_review_count }}</div>
-                    </div>
-                    <div class="hf-stat-cell">
-                        <span class="hf-stat-label">Shortlisted</span>
-                        <div class="hf-stat-value">{{ shortlisted_count }}</div>
-                    </div>
-                    <div class="hf-stat-cell">
-                        <span class="hf-stat-label">Interviews</span>
-                        <div class="hf-stat-value">{{ interview_count }}</div>
-                    </div>
-                    <div class="hf-stat-cell">
-                        <span class="hf-stat-label">Saved Jobs</span>
-                        <div class="hf-stat-value">{{ saved_jobs_count }}</div>
-                    </div>
-                </div>
-
-                <!-- Recent Applications Table -->
-                <div class="hf-panel overflow-hidden">
-                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 p-3 px-4 border-bottom">
-                        <div class="d-flex align-items-center gap-3 flex-wrap">
-                            <h2 class="h6 fw-semibold mb-0">Recent Applications</h2>
+                <!-- Applications List + Search Pulse Panel -->
+                <div class="row g-4 align-items-start">
+                    <div class="col-lg-8">
+                        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+                            <h2 class="h5 fw-bold mb-0">Recent applications</h2>
                             {% if recent_applications %}
                                 <div class="hf-pill-group" data-filter-group=".cand-dash-app-row">
                                     <button type="button" class="hf-pill-btn active py-0 px-2" data-status-filter="all">All</button>
@@ -68,106 +78,97 @@
                                 </div>
                             {% endif %}
                         </div>
-                        <a href="{% url 'candidate_applications' %}" class="small text-decoration-none">View all</a>
-                    </div>
-                    {% if recent_applications %}
-                        <div class="table-responsive">
-                            <table class="table align-middle mb-0">
-                                <thead>
-                                    <tr>
-                                        <th>Role</th>
-                                        <th>Company</th>
-                                        <th>Applied</th>
-                                        <th>Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for app in recent_applications %}
-                                        <tr class="cand-dash-app-row" data-row-status="{{ app.status }}">
-                                            <td>
-                                                <a href="{% url 'job_detail' app.job.pk %}" class="fw-medium text-decoration-none text-dark">
+
+                        {% if recent_applications %}
+                            <div class="hf-panel overflow-hidden">
+                                {% for app in recent_applications %}
+                                    <div class="p-3 px-4 {% if not forloop.last %}border-bottom{% endif %} d-flex justify-content-between align-items-center gap-3 cand-dash-app-row" data-row-status="{{ app.status }}">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <span class="hf-company-square {% cycle 'hf-square-peach' 'hf-square-mint' 'hf-square-sky' 'hf-square-yellow' %}">
+                                                {{ app.job.company_name|slice:":1"|upper }}
+                                            </span>
+                                            <div>
+                                                <a href="{% url 'job_detail' app.job.pk %}" class="fw-bold text-decoration-none text-dark d-block">
                                                     {{ app.job.title }}
                                                 </a>
-                                            </td>
-                                            <td class="text-muted">{{ app.job.company_name }}</td>
-                                            <td class="text-muted hf-tabular">{{ app.applied_at|date:"M d, Y" }}</td>
-                                            <td>{% include 'components/status_badge.html' with status=app.status %}</td>
-                                        </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
-                    {% else %}
-                        <div class="p-4 text-center">
-                            <p class="small text-muted mb-2">You have not applied to any jobs yet.</p>
-                            <a href="{% url 'job_list' %}" class="btn btn-hf-outline btn-sm">Browse open roles</a>
-                        </div>
-                    {% endif %}
-                </div>
+                                                <div class="small text-muted">
+                                                    {{ app.job.company_name }} &middot; Applied {{ app.applied_at|date:"M d, Y" }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="flex-shrink-0">
+                                            {% include 'components/status_badge.html' with status=app.status %}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="hf-empty-state">
+                                <p class="fw-semibold mb-1">No applications yet</p>
+                                <p class="small text-muted mb-3">Explore active openings and submit your PDF resume to start tracking progress.</p>
+                                <a href="{% url 'job_list' %}" class="btn btn-hf-primary btn-sm">Explore roles</a>
+                            </div>
+                        {% endif %}
+                    </div>
 
-                <!-- Upcoming Interviews & Saved Jobs -->
-                <div class="row g-4">
-                    <div class="col-md-6">
-                        <div class="hf-panel p-4 h-100">
+                    <!-- Peach Quick Read Card -->
+                    <div class="col-lg-4">
+                        <div class="hf-peach-panel p-4 mb-4">
+                            <div class="hf-eyebrow mb-1">A QUICK READ</div>
+                            <h2 class="h5 fw-bold mb-3">Your profile pulse.</h2>
+
+                            <div class="d-flex justify-content-between align-items-baseline pb-2 mb-2">
+                                <span class="small text-muted">Profile completion</span>
+                                <span class="fs-4 fw-bold hf-tabular">{{ profile_completion }}%</span>
+                            </div>
+                            <div class="progress mb-3" style="height: 7px; background: rgba(255,255,255,0.75);">
+                                <div class="progress-bar" role="progressbar" style="width: {{ profile_completion }}%; background-color: var(--hf-coral);" aria-valuenow="{{ profile_completion }}" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+
+                            <div class="d-grid gap-2 mb-3">
+                                <div class="bg-white rounded-3 px-3 py-2 d-flex justify-content-between align-items-center small">
+                                    <span>Upcoming interviews</span>
+                                    <strong class="hf-tabular" style="color: var(--hf-coral-hover);">{{ interview_count|stringformat:"02d" }}</strong>
+                                </div>
+                                <div class="bg-white rounded-3 px-3 py-2 d-flex justify-content-between align-items-center small">
+                                    <span>Saved roles</span>
+                                    <strong class="hf-tabular" style="color: var(--hf-coral-hover);">{{ saved_jobs_count|stringformat:"02d" }}</strong>
+                                </div>
+                            </div>
+
+                            <a href="{% url 'candidate_profile' %}" class="btn btn-light w-100 fw-semibold border">
+                                Update profile &rarr;
+                            </a>
+                        </div>
+
+                        <div class="hf-panel p-4">
                             <div class="d-flex justify-content-between align-items-center mb-3">
-                                <h2 class="h6 fw-semibold mb-0">Upcoming Interviews</h2>
-                                <a href="{% url 'candidate_interviews' %}" class="small text-decoration-none">All interviews</a>
+                                <h2 class="h6 fw-bold mb-0">Upcoming interviews</h2>
+                                <a href="{% url 'candidate_interviews' %}" class="small text-decoration-none">View all</a>
                             </div>
                             {% if upcoming_interviews %}
                                 <div class="d-grid gap-2">
                                     {% for interview in upcoming_interviews %}
-                                        <div class="hf-surface-subtle p-3">
-                                            <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-                                                <strong class="small">{{ interview.application.job.title }}</strong>
-                                                <span class="hf-tag">{{ interview.interview_type }}</span>
-                                            </div>
+                                        <div class="hf-sand-panel p-3">
+                                            <div class="fw-semibold small">{{ interview.application.job.title }}</div>
                                             <div class="small text-muted hf-tabular">
-                                                {{ interview.scheduled_date|date:"M d, Y" }} at {{ interview.scheduled_time|time:"g:i A" }}
+                                                {{ interview.scheduled_date|date:"M d, Y" }} &middot; {{ interview.scheduled_time|time:"g:i A" }}
                                             </div>
                                         </div>
                                     {% endfor %}
                                 </div>
                             {% else %}
-                                <p class="small text-muted mb-0">
-                                    No upcoming interviews. Scheduled interview times and meeting links will appear here.
-                                </p>
-                            {% endif %}
-                        </div>
-                    </div>
-
-                    <div class="col-md-6">
-                        <div class="hf-panel p-4 h-100">
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <h2 class="h6 fw-semibold mb-0">Saved Jobs</h2>
-                                <a href="{% url 'saved_jobs_list' %}" class="small text-decoration-none">View all</a>
-                            </div>
-                            {% if recent_saved_jobs %}
-                                <div class="d-grid gap-2">
-                                    {% for saved in recent_saved_jobs %}
-                                        <div class="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom">
-                                            <div class="overflow-hidden">
-                                                <a href="{% url 'job_detail' saved.job.pk %}" class="small fw-medium text-decoration-none text-dark d-block text-truncate">
-                                                    {{ saved.job.title }}
-                                                </a>
-                                                <span class="small text-muted">{{ saved.job.company_name }}</span>
-                                            </div>
-                                            <a href="{% url 'job_detail' saved.job.pk %}" class="btn btn-hf-outline btn-sm flex-shrink-0">Open</a>
-                                        </div>
-                                    {% endfor %}
-                                </div>
-                            {% else %}
-                                <p class="small text-muted mb-2">No saved jobs yet.</p>
-                                <a href="{% url 'job_list' %}" class="small text-decoration-none">Bookmark jobs while browsing &rarr;</a>
+                                <p class="small text-muted mb-0">No scheduled interviews yet.</p>
                             {% endif %}
                         </div>
                     </div>
                 </div>
 
-                <!-- Recommended Jobs -->
+                <!-- Recommended Openings -->
                 <div>
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h2 class="h6 fw-semibold mb-0">Recommended Openings</h2>
-                        <a href="{% url 'job_list' %}" class="small text-decoration-none">Browse all jobs</a>
+                        <h2 class="h5 fw-bold mb-0">Recommended for you</h2>
+                        <a href="{% url 'job_list' %}" class="small fw-semibold text-decoration-none">Browse all roles &rarr;</a>
                     </div>
                     {% if recommended_jobs %}
                         <div class="row g-3">
@@ -179,7 +180,7 @@
                         </div>
                     {% else %}
                         <div class="hf-empty-state">
-                            <p class="small text-muted mb-0">No new recommendations right now. Update your skills in Profile to refine matches.</p>
+                            <p class="small text-muted mb-0">Add skills in your profile to see matching openings here.</p>
                         </div>
                     {% endif %}
                 </div>

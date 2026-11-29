@@ -1,87 +1,83 @@
-<article class="hf-job-card h-100 d-flex flex-column justify-content-between">
+<article
+    class="hf-job-card h-100 d-flex flex-column justify-content-between"
+    {% if enable_preview %}
+        data-preview-card
+        style="cursor: pointer;"
+        data-title="{{ job.title }}"
+        data-company="{{ job.company_name }}"
+        data-location="{{ job.location }}"
+        data-employment="{{ job.employment_type }}"
+        data-remote="{{ job.remote_type }}"
+        data-salary="{{ job.get_salary_display }}"
+        data-posted="{{ job.created_at|timesince }} ago"
+        data-skills="{{ job.skills_required }}"
+        data-description="{{ job.description|truncatechars:600 }}"
+        data-url="{% url 'job_detail' job.pk %}"
+    {% endif %}
+>
     <div>
         <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-            <div>
-                <h3 class="h6 mb-1">
-                    <a href="{% url 'job_detail' job.pk %}" class="hf-job-title">
-                        {{ job.title }}
-                    </a>
-                </h3>
-                <div class="small text-muted">
-                    <span class="fw-semibold text-dark">{{ job.company_name }}</span>
-                    <span class="mx-1">&middot;</span>
-                    <i class="bi bi-geo-alt"></i> {{ job.location }}
+            <div class="d-flex align-items-start gap-3">
+                <span class="hf-company-square {% cycle 'hf-square-peach' 'hf-square-mint' 'hf-square-sky' 'hf-square-yellow' %}">
+                    {{ job.company_name|slice:":1"|upper }}
+                </span>
+                <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <h3 class="h6 mb-0">
+                            <a href="{% url 'job_detail' job.pk %}" class="hf-job-title">
+                                {{ job.title }}
+                            </a>
+                        </h3>
+                        {% if job.is_external %}
+                            <span class="hf-tag hf-tag-mint">Live &middot; {{ job.source_name }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="small text-muted">
+                        {{ job.company_name }} &middot; {{ job.location }}
+                    </div>
                 </div>
             </div>
 
             <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                {% if job.is_external %}
-                    <span class="hf-tag hf-tag-accent">
-                        <i class="bi bi-globe2"></i> {{ job.source_name }}
-                    </span>
-                {% endif %}
                 {% if user.is_authenticated and user.profile.is_candidate %}
                     <form method="post" action="{% url 'toggle_save_job' job.pk %}" class="d-inline">
                         {% csrf_token %}
                         <input type="hidden" name="next" value="{{ request.get_full_path }}">
                         {% if saved_job_ids and job.id in saved_job_ids %}
-                            <button type="submit" class="btn btn-hf-outline btn-sm py-1 px-2" title="Remove from saved jobs">
-                                <i class="bi bi-bookmark-fill text-success"></i>
+                            <button type="submit" class="btn btn-sm p-1 border-0 bg-transparent" title="Remove from saved jobs">
+                                <i class="bi bi-bookmark-fill" style="color: var(--hf-coral);"></i>
                             </button>
                         {% else %}
-                            <button type="submit" class="btn btn-hf-outline btn-sm py-1 px-2" title="Save job">
+                            <button type="submit" class="btn btn-sm p-1 border-0 bg-transparent text-muted" title="Save job">
                                 <i class="bi bi-bookmark"></i>
                             </button>
                         {% endif %}
                     </form>
                 {% endif %}
+                <a href="{% url 'job_detail' job.pk %}" class="text-muted text-decoration-none p-1" title="Open role">
+                    <i class="bi bi-arrow-up-right"></i>
+                </a>
             </div>
         </div>
 
-        <div class="d-flex flex-wrap gap-1 mb-2">
-            <span class="hf-tag"><i class="bi bi-clock"></i> {{ job.employment_type }}</span>
-            <span class="hf-tag"><i class="bi bi-laptop"></i> {{ job.remote_type }}</span>
-            <span class="hf-tag hf-tag-amber"><i class="bi bi-cash"></i> {{ job.get_salary_display }}</span>
+        <p class="small text-muted mb-3">
+            {{ job.description|truncatewords:18 }}
+        </p>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2">
+        <div class="d-flex flex-wrap gap-1">
+            <span class="hf-tag">{{ job.remote_type }}</span>
+            <span class="hf-tag">{{ job.employment_type }}</span>
+            <span class="hf-tag">{{ job.category }}</span>
             {% if applied_job_ids and job.id in applied_job_ids %}
                 <span class="hf-badge hf-badge-selected">Applied</span>
             {% endif %}
         </div>
 
-        {% if job.get_skills_list %}
-            <div class="small text-muted mb-3">
-                {% for skill in job.get_skills_list|slice:":4" %}
-                    <span class="fw-medium">{{ skill }}</span>{% if not forloop.last %}<span class="mx-1">&bull;</span>{% endif %}
-                {% endfor %}
-            </div>
-        {% endif %}
-    </div>
-
-    <div class="pt-2 border-top d-flex flex-wrap justify-content-between align-items-center gap-2 small text-muted">
-        <span><i class="bi bi-calendar3 me-1"></i>{{ job.created_at|timesince }} ago</span>
-        <div class="d-flex align-items-center gap-2">
-            {% if show_quick_view %}
-                <button
-                    type="button"
-                    class="btn btn-hf-outline btn-sm py-1 px-2"
-                    data-bs-toggle="offcanvas"
-                    data-bs-target="#jobQuickViewDrawer"
-                    data-quick-view
-                    data-title="{{ job.title }}"
-                    data-company="{{ job.company_name }}"
-                    data-location="{{ job.location }}"
-                    data-type="{{ job.employment_type }}"
-                    data-remote="{{ job.remote_type }}"
-                    data-salary="{{ job.get_salary_display }}"
-                    data-deadline="Deadline: {{ job.deadline|date:'M d, Y' }}"
-                    data-description="{{ job.description|truncatechars:450 }}"
-                    data-url="{% url 'job_detail' job.pk %}"
-                >
-                    <i class="bi bi-eye me-1"></i>Quick View
-                </button>
-            {% endif %}
-            <a href="{% url 'job_detail' job.pk %}" class="fw-semibold text-decoration-none">
-                View role <i class="bi bi-arrow-right small"></i>
-            </a>
+        <div class="text-end small">
+            <div class="fw-bold text-dark hf-tabular">{{ job.get_salary_display }}</div>
+            <div class="text-muted" style="font-size: 0.76rem;">{{ job.created_at|timesince }} ago</div>
         </div>
     </div>
 </article>

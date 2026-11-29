@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Recruiter Dashboard — HireFlow{% endblock %}
+{% block title %}Hiring Team — HireFlow{% endblock %}
 
 {% block content %}
 <section class="py-4">
@@ -11,167 +11,139 @@
             </div>
 
             <div class="col-lg-9 d-grid gap-4">
-                <!-- Header -->
-                <div class="hf-panel p-4 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+                <!-- Editorial Workspace Header (Image 1 Style) -->
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-3">
                     <div>
-                        <h1 class="h4 fw-bold mb-1">{{ profile.company_name|default:"Recruiter Workspace" }}</h1>
+                        <div class="hf-eyebrow hf-eyebrow-coral mb-1">
+                            {{ profile.company_name|default:"HIRING TEAM"|upper }} &middot; HIRING TEAM
+                        </div>
+                        <h1 class="h2 fw-bold mb-1">Good work, together.</h1>
                         <p class="small text-muted mb-0">
-                            Manage open positions, review incoming applications, and schedule interviews.
+                            The people, roles, and conversations moving your team forward.
                         </p>
                     </div>
-                    <div class="d-flex flex-wrap gap-2">
-                        <a href="{% url 'recruiter_applicants' %}" class="btn btn-hf-outline btn-sm">All Applicants</a>
-                        <a href="{% url 'job_create' %}" class="btn btn-hf-primary btn-sm">Post a Job</a>
-                    </div>
+                    <a href="{% url 'job_create' %}" class="btn btn-hf-primary flex-shrink-0">
+                        <i class="bi bi-plus-circle me-1"></i> Post a role
+                    </a>
                 </div>
 
-                <!-- Compact Summary Strip -->
-                <div class="hf-stat-strip">
-                    <div class="hf-stat-cell">
-                        <span class="hf-stat-label">Active / Total Jobs</span>
-                        <div class="hf-stat-value">{{ active_jobs_count }} <span class="small fw-normal text-muted">/ {{ total_jobs_count }}</span></div>
-                    </div>
-                    <div class="hf-stat-cell">
-                        <span class="hf-stat-label">Total Applicants</span>
-                        <div class="hf-stat-value">{{ total_applicants_count }}</div>
-                    </div>
-                    <div class="hf-stat-cell">
-                        <span class="hf-stat-label">Shortlisted</span>
-                        <div class="hf-stat-value">{{ shortlisted_count }}</div>
-                    </div>
-                    <div class="hf-stat-cell">
-                        <span class="hf-stat-label">Interviews</span>
-                        <div class="hf-stat-value">{{ interviews_count }}</div>
-                    </div>
-                    <div class="hf-stat-cell">
-                        <span class="hf-stat-label">Selected</span>
-                        <div class="hf-stat-value">{{ selected_count }}</div>
-                    </div>
-                </div>
-
-                <!-- Recent Jobs Table & Pipeline Summary -->
-                <div class="row g-4">
-                    <div class="col-lg-8">
-                        <div class="hf-panel overflow-hidden h-100">
-                            <div class="d-flex justify-content-between align-items-center p-3 px-4 border-bottom">
-                                <h2 class="h6 fw-semibold mb-0">Recent Job Postings</h2>
-                                <a href="{% url 'recruiter_jobs' %}" class="small text-decoration-none">Manage all</a>
-                            </div>
-                            {% if recent_jobs %}
-                                <div class="table-responsive">
-                                    <table class="table align-middle mb-0">
-                                        <thead>
-                                            <tr>
-                                                <th>Title</th>
-                                                <th>Applicants</th>
-                                                <th>Status</th>
-                                                <th class="text-end">Actions</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {% for job in recent_jobs %}
-                                                <tr>
-                                                    <td>
-                                                        <a href="{% url 'job_detail' job.pk %}" class="fw-medium text-decoration-none text-dark">
-                                                            {{ job.title }}
-                                                        </a>
-                                                        <div class="small text-muted">{{ job.location }}</div>
-                                                    </td>
-                                                    <td class="hf-tabular">
-                                                        <a href="{% url 'job_applicants' job.pk %}" class="text-decoration-none fw-medium">
-                                                            {{ job.applicant_count }}
-                                                        </a>
-                                                    </td>
-                                                    <td>
-                                                        {% if job.is_active %}
-                                                            <span class="hf-badge hf-badge-selected">Active</span>
-                                                        {% else %}
-                                                            <span class="hf-badge hf-badge-applied">Paused</span>
-                                                        {% endif %}
-                                                    </td>
-                                                    <td class="text-end">
-                                                        <a href="{% url 'job_edit' job.pk %}" class="btn btn-hf-outline btn-sm">Edit</a>
-                                                    </td>
-                                                </tr>
-                                            {% endfor %}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            {% else %}
-                                <div class="p-4 text-center">
-                                    <p class="small text-muted mb-2">No job postings yet.</p>
-                                    <a href="{% url 'job_create' %}" class="btn btn-hf-primary btn-sm">Post Your First Job</a>
-                                </div>
-                            {% endif %}
+                <!-- 4-Card KPI Row with Top Coral Accent -->
+                <div class="hf-kpi-grid">
+                    <div class="hf-kpi-card">
+                        <span class="hf-kpi-icon"><i class="bi bi-briefcase"></i></span>
+                        <div>
+                            <div class="small text-muted fw-medium">Roles open</div>
+                            <div class="hf-kpi-value my-1">{{ active_jobs_count|stringformat:"02d" }}</div>
+                            <div class="small text-muted" style="font-size: 0.78rem;">of {{ total_jobs_count }} posted</div>
                         </div>
                     </div>
 
-                    <div class="col-lg-4">
-                        <div class="hf-panel p-4 h-100">
-                            <h2 class="h6 fw-semibold mb-3">Hiring Pipeline</h2>
-                            <div class="d-grid gap-2">
-                                {% for item in status_breakdown %}
-                                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
-                                        {% include 'components/status_badge.html' with status=item.label %}
-                                        <span class="fw-semibold small hf-tabular">{{ item.count }}</span>
+                    <div class="hf-kpi-card">
+                        <span class="hf-kpi-icon"><i class="bi bi-people"></i></span>
+                        <div>
+                            <div class="small text-muted fw-medium">People interested</div>
+                            <div class="hf-kpi-value my-1">{{ total_applicants_count|stringformat:"02d" }}</div>
+                            <div class="small text-muted" style="font-size: 0.78rem;">applications received</div>
+                        </div>
+                    </div>
+
+                    <div class="hf-kpi-card">
+                        <span class="hf-kpi-icon"><i class="bi bi-calendar-event"></i></span>
+                        <div>
+                            <div class="small text-muted fw-medium">Conversations</div>
+                            <div class="hf-kpi-value my-1">{{ interviews_count|stringformat:"02d" }}</div>
+                            <div class="small text-muted" style="font-size: 0.78rem;">in interview stage</div>
+                        </div>
+                    </div>
+
+                    <div class="hf-kpi-card">
+                        <span class="hf-kpi-icon"><i class="bi bi-check2-circle"></i></span>
+                        <div>
+                            <div class="small text-muted fw-medium">Shortlisted</div>
+                            <div class="hf-kpi-value my-1">{{ shortlisted_count|stringformat:"02d" }}</div>
+                            <div class="small text-muted" style="font-size: 0.78rem;">{{ selected_count }} selected</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- People to Meet + Your Hiring Pulse -->
+                <div class="row g-4 align-items-start">
+                    <div class="col-lg-8">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2 class="h5 fw-bold mb-0">People to meet</h2>
+                            <a href="{% url 'recruiter_applicants' %}" class="small fw-semibold text-decoration-none">
+                                See all candidates &rarr;
+                            </a>
+                        </div>
+
+                        {% if recent_applicants %}
+                            <div class="hf-panel overflow-hidden">
+                                {% for app in recent_applicants %}
+                                    <div class="p-3 px-4 {% if not forloop.last %}border-bottom{% endif %} d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <span class="hf-avatar-circle {% cycle 'hf-square-mint' 'hf-square-peach' 'hf-square-sky' 'hf-square-yellow' %}">
+                                                {{ app.candidate.first_name|default:app.candidate.username|slice:":1"|upper }}{{ app.candidate.last_name|slice:":1"|upper }}
+                                            </span>
+                                            <div>
+                                                <a href="{% url 'applicant_detail' app.pk %}" class="fw-bold text-decoration-none text-dark d-block">
+                                                    {{ app.candidate.get_full_name|default:app.candidate.username }}
+                                                </a>
+                                                <div class="small text-muted">{{ app.job.title }}</div>
+                                                <div class="small text-muted" style="font-size: 0.76rem;">
+                                                    <i class="bi bi-geo-alt me-1"></i>{{ app.candidate.profile.location|default:"Location not listed" }}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="d-none d-xl-flex flex-wrap gap-1" style="max-width: 190px;">
+                                            {% for skill in app.candidate.profile.get_skills_list|slice:":2" %}
+                                                <span class="hf-tag">{{ skill }}</span>
+                                            {% endfor %}
+                                        </div>
+
+                                        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                                            {% include 'components/status_badge.html' with status=app.status %}
+                                            <a href="{% url 'applicant_detail' app.pk %}" class="btn btn-hf-outline btn-sm">
+                                                Review
+                                            </a>
+                                        </div>
                                     </div>
                                 {% endfor %}
                             </div>
-                        </div>
+                        {% else %}
+                            <div class="hf-empty-state">
+                                <p class="fw-semibold mb-1">No applications received yet</p>
+                                <p class="small text-muted mb-3">Once candidates apply to your open roles, they will appear here for review.</p>
+                                <a href="{% url 'job_create' %}" class="btn btn-hf-primary btn-sm">Post a role</a>
+                            </div>
+                        {% endif %}
                     </div>
-                </div>
 
-                <!-- Recent Applicants Table -->
-                <div class="hf-panel overflow-hidden">
-                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 p-3 px-4 border-bottom">
-                        <div class="d-flex align-items-center gap-3 flex-wrap">
-                            <h2 class="h6 fw-semibold mb-0">Recent Applications</h2>
-                            {% if recent_applicants %}
-                                <div class="hf-pill-group" data-filter-group=".rec-dash-app-row">
-                                    <button type="button" class="hf-pill-btn active py-0 px-2" data-status-filter="all">All</button>
-                                    <button type="button" class="hf-pill-btn py-0 px-2" data-status-filter="Applied">Applied</button>
-                                    <button type="button" class="hf-pill-btn py-0 px-2" data-status-filter="Shortlisted">Shortlisted</button>
-                                    <button type="button" class="hf-pill-btn py-0 px-2" data-status-filter="Interview">Interview</button>
-                                </div>
-                            {% endif %}
+                    <!-- Peach Summary Panel (Image 1 Style) -->
+                    <div class="col-lg-4">
+                        <div class="hf-peach-panel p-4">
+                            <div class="hf-eyebrow mb-1">A QUICK READ</div>
+                            <h2 class="h5 fw-bold mb-3">Your hiring pulse.</h2>
+
+                            <div class="d-flex justify-content-between align-items-baseline pb-3 mb-3 border-bottom border-dark border-opacity-10">
+                                <span class="small text-muted">Applications received</span>
+                                <span class="fs-3 fw-bold hf-tabular">{{ total_applicants_count|stringformat:"02d" }}</span>
+                            </div>
+
+                            <div class="d-grid gap-2 mb-3">
+                                {% for item in status_breakdown %}
+                                    <div class="bg-white rounded-3 px-3 py-2 d-flex justify-content-between align-items-center small">
+                                        <span class="fw-medium">{{ item.label }}</span>
+                                        <strong class="hf-tabular" style="color: var(--hf-coral-hover);">{{ item.count|stringformat:"02d" }}</strong>
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            <a href="{% url 'recruiter_applicants' %}" class="btn btn-light w-100 fw-semibold border">
+                                View hiring activity &rarr;
+                            </a>
                         </div>
-                        <a href="{% url 'recruiter_applicants' %}" class="small text-decoration-none">View all applicants</a>
                     </div>
-                    {% if recent_applicants %}
-                        <div class="table-responsive">
-                            <table class="table align-middle mb-0">
-                                <thead>
-                                    <tr>
-                                        <th>Candidate</th>
-                                        <th>Job</th>
-                                        <th>Applied</th>
-                                        <th>Status</th>
-                                        <th class="text-end">Review</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for app in recent_applicants %}
-                                        <tr class="rec-dash-app-row" data-row-status="{{ app.status }}">
-                                            <td>
-                                                <div class="fw-medium">{{ app.candidate.get_full_name|default:app.candidate.username }}</div>
-                                                <div class="small text-muted">{{ app.candidate.profile.location|default:"Location not listed" }}</div>
-                                            </td>
-                                            <td class="small">{{ app.job.title }}</td>
-                                            <td class="small text-muted hf-tabular">{{ app.applied_at|date:"M d, Y" }}</td>
-                                            <td>{% include 'components/status_badge.html' with status=app.status %}</td>
-                                            <td class="text-end">
-                                                <a href="{% url 'applicant_detail' app.pk %}" class="btn btn-hf-outline btn-sm">Review</a>
-                                            </td>
-                                        </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
-                    {% else %}
-                        <div class="p-4 text-center">
-                            <p class="small text-muted mb-0">Applications from candidates will appear here once people apply to your jobs.</p>
-                        </div>
-                    {% endif %}
                 </div>
             </div>
         </div>
